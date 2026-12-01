@@ -145,7 +145,7 @@
     }
     @media (min-width: 920px) {
       .arena-grid {
-        grid-template-columns: 430px minmax(0, 1fr);
+        grid-template-columns: 470px minmax(0, 1fr);
         align-items: start;
       }
     }
@@ -155,7 +155,7 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
-      max-width: 430px;
+      max-width: 470px;
     }
 
     .live-stage-card {
@@ -316,18 +316,18 @@
       flex-shrink: 0;
     }
 
-    /* Master 75-Ball Board (Shown in Classic Mode) + Compact Verified Card Mirror */
+    /* Master 75-Ball Board (Shown in Classic Mode) + Stacked Verified Card Mirror */
     .board-and-verify-wrap {
       display: flex;
-      gap: 8px;
-      align-items: stretch;
+      flex-direction: column;
+      gap: 10px;
       width: 100%;
     }
     .player-master-card {
-      flex: 1;
+      width: 100%;
       min-width: 0;
       background: rgba(11, 15, 32, 0.96);
-      padding: 8px 10px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1.5px solid rgba(0, 210, 190, 0.45);
       display: flex;
@@ -336,16 +336,16 @@
     }
     .player-master-grid {
       display: grid;
-      grid-template-columns: repeat(15, 1fr);
-      gap: 2px;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 2.5px;
       margin-top: 6px;
     }
     .p-grid-num {
       background: #13172c;
-      padding: 3px 2px;
+      padding: 4px 1px;
       text-align: center;
       border-radius: 3px;
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--muted);
     }
@@ -357,7 +357,8 @@
 
     .verified-card-mirror {
       width: 100%;
-      max-width: 195px;
+      max-width: 265px;
+      margin: 0 auto;
       flex-shrink: 0;
       background: rgba(11, 15, 32, 0.96);
       border: 2px solid var(--yellow);
@@ -793,7 +794,7 @@
 
   <!-- ENLARGED LAPTOP DUAL VIEW ARENA -->
   <div class="arena-grid">
-    <!-- Left Pane: Host Cam + 3D Shaker + Ball Call Bar + Classic Master Board & Compact Verified Card Mirror -->
+    <!-- Left Pane: Host Cam + 3D Shaker + Ball Call Bar + Classic Master Board & Stacked Verified Card Mirror -->
     <div class="host-feed-pane">
       <div class="live-stage-card">
         <div class="stage-split-row">
@@ -829,7 +830,7 @@
         </div>
       </div>
 
-      <!-- Classic Master 75-Ball Board (Hidden during Trivia/Emoji) + Compact Verified Card Mirror -->
+      <!-- Classic Master 75-Ball Board (Hidden during Trivia/Emoji) + Verified Card Mirror -->
       <div class="board-and-verify-wrap" id="boardAndVerifyWrap">
         <div class="player-master-card" id="playerMasterCard">
           <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -967,6 +968,7 @@
     let isLobbyLocked = false;
     let currentHostName = "Live Host";
     let currentThemeKey = "classic";
+    let userSelectedDabColor = null;
     let currentCustomBanner = "";
     let cards = [];
     let cardSerials = [];
@@ -1419,6 +1421,7 @@
     }
 
     function setDabColor(color, el) {
+      userSelectedDabColor = color;
       document.documentElement.style.setProperty('--dab', color);
       document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
       el.classList.add('active');
@@ -1433,7 +1436,7 @@
       root.style.setProperty('--card-border', t.border);
       root.style.setProperty('--teal', t.teal);
       root.style.setProperty('--pink', t.pink);
-      root.style.setProperty('--dab', t.dab);
+      root.style.setProperty('--dab', userSelectedDabColor || t.dab);
 
       for (let i = 1; i <= cards.length; i++) {
         const cardWrap = document.getElementById(`cardWrap${i}`);
@@ -1598,10 +1601,6 @@
         const modeBadge = document.getElementById("gameModeBadge");
         if (modeBadge) {
           modeBadge.innerText = gameMode === "emoji" ? "🎬 Movie & TV Emoji" : (gameMode === "trivia" ? "🧠 Trivia Bingo" : "🎱 Classic 75-Ball");
-        }
-        if (hasJoinedArena) {
-          initPlayerMasterGrid();
-          renderAllCards();
         }
       }
 

@@ -4,6 +4,69 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LiveVibe Bingo | Live-Hosted Virtual Parties &amp; Corporate Events</title>
+
+  <!-- Google Search / SEO Meta Tags -->
+  <meta name="description" content="Book LiveVibe Bingo for turnkey live-hosted virtual bingo parties, corporate team building, family reunions, and permitted non-profit events. Veteran-owned with a Live Host, 3D ball shaker, and private PIN arena.">
+  <meta name="keywords" content="LiveVibe Bingo, virtual bingo night, live hosted virtual bingo, corporate virtual team building games, virtual birthday party host, virtual family reunion games, online bingo host for parties, trivia bingo, movie emoji bingo, veteran owned event entertainment">
+  <meta name="author" content="Wealth Driven Hub, LLC d/b/a LiveVibe Bingo">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://livevibebingo.com/">
+
+  <!-- Social Media & Link Preview Tags (Open Graph / Twitter) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LiveVibe Bingo">
+  <meta property="og:title" content="LiveVibe Bingo | Live-Hosted Virtual Parties &amp; Corporate Events">
+  <meta property="og:description" content="Turnkey live-hosted virtual game nights for private parties, corporate teams, family reunions &amp; non-profits. Private PIN arena, 3D ball shaker &amp; auto-dab cards included.">
+  <meta property="og:url" content="https://livevibebingo.com/">
+  <meta property="og:image" content="https://livevibebingo.com/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LiveVibe Bingo | Live-Hosted Virtual Parties &amp; Corporate Events">
+  <meta name="twitter:description" content="Turnkey live-hosted virtual bingo nights for birthdays, corporate team building, reunions &amp; non-profits.">
+
+  <!-- Google Rich Results Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EntertainmentBusiness",
+    "name": "LiveVibe Bingo",
+    "legalName": "Wealth Driven Hub, LLC d/b/a LiveVibe Bingo",
+    "url": "https://livevibebingo.com/",
+    "logo": "https://livevibebingo.com/logo.png",
+    "telephone": "+1-571-435-4865",
+    "email": "ccbizhub@att.net",
+    "areaServed": "US",
+    "priceRange": "$225 - $375",
+    "description": "Veteran-owned live-hosted virtual bingo and interactive game night entertainment vendor for private parties, corporate team building, family reunions, and permitted non-profit organizations.",
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Private Virtual Bingo Packages",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "name": "Virtual Private Party (75-Minute Time Block)",
+          "price": "225.00",
+          "priceCurrency": "USD",
+          "description": "Live-hosted virtual bingo for up to 50 remote guests with private PIN room and 2 auto-dab cards per player."
+        },
+        {
+          "@type": "Offer",
+          "name": "Permitted Non-Profit & Clubs (90-Minute Time Block)",
+          "price": "250.00",
+          "priceCurrency": "USD",
+          "description": "Turnkey live-hosted virtual bingo for up to 60 participants for licensed charities, churches, and alumni chapters."
+        },
+        {
+          "@type": "Offer",
+          "name": "Corporate Team Building & Social (90-Minute Time Block)",
+          "price": "375.00",
+          "priceCurrency": "USD",
+          "description": "Live-hosted virtual team building bingo for up to 75 team members with custom company banner and digital verification."
+        }
+      ]
+    }
+  }
+  </script>
+
   <style>
     :root {
       --bg: #090c19;
@@ -18,6 +81,7 @@
       --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
     body { background-color: var(--bg); color: var(--text); line-height: 1.45; overflow-x: hidden; font-size: 14px; }
     a { color: inherit; text-decoration: none; }
 
@@ -36,6 +100,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: relative;
     }
     .logo-badge {
       display: flex;
@@ -46,8 +111,66 @@
       letter-spacing: -0.4px;
     }
     .logo-img { height: 34px; width: auto; max-width: 140px; object-fit: contain; }
-    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 13px; font-weight: 600; }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 13px; font-weight: 600; }
+    .nav-links a { padding: 6px 4px; transition: color 0.15s ease; }
     .nav-links a:hover { color: var(--teal); }
+    .nav-links .nav-cta {
+      background: var(--pink);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+    .nav-links .nav-cta:hover { color: #fff; opacity: 0.92; }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid rgba(0, 210, 190, 0.4);
+      color: var(--teal);
+      font-size: 20px;
+      line-height: 1;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(13, 17, 36, 0.98);
+        backdrop-filter: blur(12px);
+        padding: 12px 18px 16px;
+        border-bottom: 1.5px solid var(--teal);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75);
+      }
+      .nav-links.open {
+        display: flex;
+      }
+      .nav-links a {
+        padding: 11px 10px;
+        font-size: 15px;
+        border-radius: 7px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .nav-links a:last-child {
+        border-bottom: none;
+        margin-top: 6px;
+        text-align: center;
+      }
+    }
 
     .btn {
       padding: 9px 18px;
@@ -295,8 +418,8 @@
 
   <header>
     <div class="nav-container">
-      <div class="logo-badge">
-        <img src="logo.png" alt="LiveVibe Bingo" class="logo-img" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-block';">
+      <a href="#" class="logo-badge">
+        <img src="logo.png" alt="LiveVibe Bingo Logo" class="logo-img" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-block';">
         <svg id="logoFallback" width="34" height="34" viewBox="0 0 100 100" style="display:none; vertical-align:middle;">
           <circle cx="50" cy="50" r="46" fill="#13172c" stroke="#00d2be" stroke-width="4"/>
           <circle cx="50" cy="50" r="36" fill="none" stroke="#ff2e93" stroke-width="3"/>
@@ -304,12 +427,15 @@
           <text x="50" y="64" fill="#ff2e93" font-size="18" font-weight="900" text-anchor="middle">BINGO</text>
         </svg>
         <span>LiveVibe Bingo</span>
-      </div>
-      <nav class="nav-links">
-        <a href="#formats">Game Formats</a>
-        <a href="#packages">Packages &amp; Rates</a>
-        <a href="#booking">Reserve Date</a>
-        <a href="#contact">Contact</a>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu" aria-expanded="false" onclick="toggleMobileNav()">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#formats" onclick="closeMobileNav()">Game Formats</a>
+        <a href="#packages" onclick="closeMobileNav()">Packages &amp; Rates</a>
+        <a href="#contact" onclick="closeMobileNav()">Contact</a>
+        <a href="#booking" class="nav-cta" onclick="closeMobileNav()">Reserve Date</a>
       </nav>
     </div>
   </header>
@@ -343,33 +469,33 @@
 
     <!-- Interactive Game Rounds Section -->
     <section class="formats-section" id="formats">
-      <h3 style="color: var(--teal); font-size: 19px; margin-bottom: 3px;">Customizable 5-to-6 Round Event Lineup</h3>
-      <p style="color: var(--muted); font-size: 12.5px;">Choose one game mode per session—Classic 75-Ball, Trivia Bingo, or Movie &amp; TV Emoji—played across multiple rounds</p>
+      <h3 style="color: var(--teal); font-size: 19px; margin-bottom: 3px;">Standard 5-Round Event Lineup</h3>
+      <p style="color: var(--muted); font-size: 12.5px;">Choose one game mode per session—Classic 75-Ball, Trivia Bingo, or Movie &amp; TV Emoji—played across 5 exciting rounds</p>
       
       <div class="formats-grid">
         <div class="format-card">
           <div class="format-tag">Round 1 • Warm-Up</div>
-          <div class="format-title">Classic Line</div>
-          <div style="font-size: 11px; color: var(--muted);">Horizontal, Vertical, or Diagonal</div>
+          <div class="format-title">Regular Bingo</div>
+          <div style="font-size: 11px; color: var(--muted);">Horizontal, Vertical, or Diagonal Line</div>
         </div>
         <div class="format-card">
-          <div class="format-tag">Round 2 • Speed</div>
+          <div class="format-tag">Round 2 • Classic</div>
+          <div class="format-title">Regular Bingo</div>
+          <div style="font-size: 11px; color: var(--muted);">Horizontal, Vertical, or Diagonal Line</div>
+        </div>
+        <div class="format-card">
+          <div class="format-tag">Round 3 • Speed</div>
           <div class="format-title">4 Corners</div>
-          <div style="font-size: 11px; color: var(--muted);">Fast-Paced Outer Corners</div>
+          <div style="font-size: 11px; color: var(--muted);">All 4 Outer Corners</div>
         </div>
         <div class="format-card">
-          <div class="format-tag">Round 3 • Challenge</div>
+          <div class="format-tag">Round 4 • Challenge</div>
           <div class="format-title">Double Bingo</div>
           <div style="font-size: 11px; color: var(--muted);">Any 2 Completed Lines</div>
         </div>
-        <div class="format-card">
-          <div class="format-tag">Round 4 • Theme</div>
-          <div class="format-title">Custom Shoutout</div>
-          <div style="font-size: 11px; color: var(--muted);">Custom Banner &amp; Event Theme</div>
-        </div>
         <div class="format-card featured">
           <div class="format-tag" style="color: var(--pink);">Round 5 • Finale</div>
-          <div class="format-title" style="color: var(--pink);">Grand Coverall</div>
+          <div class="format-title" style="color: var(--pink);">Coverall</div>
           <div style="font-size: 11px; color: var(--muted);">Full Card Blackout Finale</div>
         </div>
       </div>
@@ -546,6 +672,22 @@
   <script>
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function toggleMobileNav() {
+      const nav = document.getElementById('navLinks');
+      const btn = document.getElementById('mobileMenuBtn');
+      const isOpen = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+      btn.innerText = isOpen ? '✕' : '☰';
+    }
+
+    function closeMobileNav() {
+      const nav = document.getElementById('navLinks');
+      const btn = document.getElementById('mobileMenuBtn');
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.innerText = '☰';
+    }
   </script>
 </body>
 </html>

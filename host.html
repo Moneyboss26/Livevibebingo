@@ -124,7 +124,7 @@
     }
     @media (min-width: 900px) {
       .main-layout {
-        grid-template-columns: 1fr 340px;
+        grid-template-columns: minmax(0, 1fr) 360px;
         align-items: start;
       }
     }
@@ -281,7 +281,7 @@
       display: none;
     }
 
-    .action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
 
     .claims-log {
       max-height: 180px;
@@ -309,9 +309,10 @@
 
     .master-grid {
       display: grid;
-      grid-template-columns: repeat(15, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 3px;
       margin-top: 12px;
+      width: 100%;
     }
     .master-grid.text-mode {
       grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
@@ -321,10 +322,10 @@
     }
     .grid-num {
       background: #060812;
-      padding: 7px 4px;
+      padding: 7px 1px;
       text-align: center;
       border-radius: 4px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--muted);
       border: 1px solid rgba(255,255,255,0.04);
@@ -532,6 +533,9 @@
         const log = document.getElementById("claimsLog");
         
         playHostBingoAlert();
+        if (typeof window.stopAutoCall === "function" && window.isAutoCallActive && window.isAutoCallActive()) {
+          window.stopAutoCall("Paused for incoming Bingo claim!");
+        }
 
         const item = document.createElement("div");
         item.className = "claim-item";
@@ -708,10 +712,18 @@
           
           <div class="action-row">
             <button class="btn btn-teal" id="drawBtn" style="font-size: 15px; padding: 12px 24px;" onclick="shakeAndDraw()">Shake &amp; Draw Ball</button>
+            <button class="btn" id="autoCallBtn" style="background: #2d3748; color: #fff; font-size: 14px; padding: 12px 16px;" onclick="toggleAutoCall()">⏱️ Auto-Call: OFF</button>
+            <select id="autoCallSpeed" onchange="updateAutoCallSpeed()" style="background: #060812; color: var(--teal); border: 1px solid rgba(0,210,190,0.4); border-radius: 8px; padding: 10px 10px; font-size: 13px; font-weight: 800; outline: none; cursor: pointer;" title="Auto-Call Pace">
+              <option value="5000">5s (Fast)</option>
+              <option value="8000" selected>8s (Normal)</option>
+              <option value="12000">12s (Relaxed)</option>
+              <option value="15000">15s (Slow)</option>
+            </select>
             <button class="btn btn-pink" id="revealNowBtn" style="display: none; font-size: 14px; padding: 12px 18px;" onclick="revealAnswerImmediately()">Reveal Answer Now</button>
             <button class="btn" style="background: #3182ce; color: #fff;" onclick="nextGame()">Next Round (Keep Cards)</button>
             <button class="btn btn-danger" onclick="resetNewSession()">New Session (Wipe Players)</button>
           </div>
+          <div id="autoCallStatus" style="font-size: 11.5px; color: var(--teal); font-weight: 800; margin-top: 8px; display: none;"></div>
         </div>
 
         <div class="section-card">
@@ -1084,6 +1096,11 @@
     let clueCountdownTimer = null;
     let clueSecondsLeft = 0;
 
+    let autoCallEnabled = false;
+    let autoCallTimer = null;
+    window.stopAutoCall = stopAutoCall;
+    window.isAutoCallActive = () => autoCallEnabled;
+
     let tumblerBalls = [];
     let cageAngle = 0;
     let tumblerAnimStarted = false;
@@ -1364,6 +1381,7 @@
     }
 
     function lockStation() {
+      stopAutoCall();
       document.getElementById("lockScreen").style.display = "flex";
       document.getElementById("mainDashboard").style.display = "none";
       document.getElementById("passCode").value = "";
@@ -1438,6 +1456,7 @@
       if (calledSet.size > 0 || pendingDrawIndex !== null) {
         if (!confirm("Switching Game Mode will reset the current board and issue fresh cards to players. Continue?")) return;
       }
+      stopAutoCall();
       clearActiveClueTimer();
       document.querySelectorAll(".mode-btn-grid .m-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -1495,9 +1514,89 @@
       }
     }
 
+    function toggleAutoCall() {
+      if (autoCallEnabled) {
+        stopAutoCall("Auto-Call paused.");
+      } else {
+        if (calledSet.size >= 75) {
+          alert("All 75 items have already been drawn!");
+          return;
+        }
+        autoCallEnabled = true;
+        const btn = document.getElementById("autoCallBtn");
+        btn.innerText = "⏸️ Auto-Call: ON";
+        btn.style.background = "var(--pink)";
+        btn.style.color = "#fff";
+
+        const statusEl = document.getElementById("autoCallStatus");
+        const sec = Math.round((parseInt(document.getElementById("autoCallSpeed").value) || 8000) / 1000);
+        statusEl.style.display = "block";
+        statusEl.innerText = `● Auto-Call active — calling every ${sec}s (pauses automatically on Bingo claim)`;
+
+        if (!isDrawing && pendingDrawIndex === null) {
+          shakeAndDraw();
+        }
+      }
+    }
+
+    function stopAutoCall(reasonText = "") {
+      autoCallEnabled = false;
+      if (autoCallTimer) {
+        clearTimeout(autoCallTimer);
+        autoCallTimer = null;
+      }
+      const btn = document.getElementById("autoCallBtn");
+      if (btn) {
+        btn.innerText = "⏱️ Auto-Call: OFF";
+        btn.style.background = "#2d3748";
+        btn.style.color = "#fff";
+      }
+      const statusEl = document.getElementById("autoCallStatus");
+      if (statusEl) {
+        if (reasonText) {
+          statusEl.style.display = "block";
+          statusEl.innerText = `⏸️ ${reasonText}`;
+        } else {
+          statusEl.style.display = "none";
+        }
+      }
+    }
+
+    function scheduleNextAutoCall() {
+      if (autoCallTimer) {
+        clearTimeout(autoCallTimer);
+        autoCallTimer = null;
+      }
+      if (!autoCallEnabled) return;
+      if (calledSet.size >= 75) {
+        stopAutoCall("All 75 items drawn.");
+        return;
+      }
+      const delay = parseInt(document.getElementById("autoCallSpeed").value) || 8000;
+      autoCallTimer = setTimeout(() => {
+        if (autoCallEnabled && !isDrawing && pendingDrawIndex === null) {
+          shakeAndDraw();
+        }
+      }, delay);
+    }
+
+    function updateAutoCallSpeed() {
+      if (!autoCallEnabled) return;
+      const sec = Math.round((parseInt(document.getElementById("autoCallSpeed").value) || 8000) / 1000);
+      const statusEl = document.getElementById("autoCallStatus");
+      if (statusEl) {
+        statusEl.style.display = "block";
+        statusEl.innerText = `● Auto-Call active — calling every ${sec}s (pauses automatically on Bingo claim)`;
+      }
+      if (!isDrawing && pendingDrawIndex === null) {
+        scheduleNextAutoCall();
+      }
+    }
+
     function shakeAndDraw() {
       if (isDrawing || pendingDrawIndex !== null) return;
       if (calledSet.size >= 75) {
+        stopAutoCall("All 75 items drawn.");
         alert("All 75 items have been drawn!");
         return;
       }
@@ -1626,6 +1725,7 @@
       sync(displayStr, "", 0);
       drawBtn.disabled = false;
       drawBtn.style.opacity = "1";
+      scheduleNextAutoCall();
     }
 
     function setGame(round, name, btn) {
@@ -1641,6 +1741,7 @@
 
     function nextGame() {
       if (!confirm("Clear called items for the next round? Players keep their cards and stay in the room.")) return;
+      stopAutoCall();
       clearActiveClueTimer();
       calledSet.clear();
       clearInspectedCard();
@@ -1657,6 +1758,7 @@
 
     function resetNewSession() {
       if (!confirm("Start a brand-new session? This will wipe connected players, claims, and issue fresh cards.")) return;
+      stopAutoCall();
       clearActiveClueTimer();
       calledSet.clear();
       kickedPlayerIds.clear();
@@ -1770,7 +1872,20 @@
         });
       });
 
-      html += `</div><p style="color:var(--muted); font-size:10px; margin-top:6px; text-align:center;">Pink border = Called but not dabbed by player.</p></div>`;
+      html += `</div><p style="color:var(--muted); font-size:10px; margin-top:6px; text-align:center;">Pink border = Called but not dabbed by player.</p>`;
+
+      if (gameMode === "classic") {
+        html += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:10px; font-weight:900; color:var(--teal); margin-bottom:4px; text-transform:uppercase;">Master Board Reference (${calledSet.size}/75)</div>
+          <div style="display:grid; grid-template-columns:repeat(15, minmax(0, 1fr)); gap:2px;">`;
+        for (let b = 1; b <= 75; b++) {
+          const hit = calledSet.has(b);
+          html += `<div style="background:${hit ? 'var(--teal)' : '#13172c'}; color:${hit ? '#06111a' : 'var(--muted)'}; font-size:8.5px; font-weight:800; text-align:center; padding:2px 0; border-radius:2px;">${b}</div>`;
+        }
+        html += `</div></div>`;
+      }
+
+      html += `</div>`;
       panel.innerHTML = html;
     };
   </script>
