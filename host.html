@@ -15,7 +15,7 @@
       --muted: #9aa5be;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 18px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; overflow-x: hidden; }
     .container { max-width: 1240px; margin: 0 auto; }
 
     #lockScreen {
@@ -26,12 +26,12 @@
       align-items: center;
       justify-content: center;
       z-index: 2000;
-      padding: 20px;
+      padding: 16px;
     }
     .lock-box {
       background: var(--card-bg);
       border: 2px solid var(--pink);
-      padding: 36px 28px;
+      padding: 32px 24px;
       border-radius: 16px;
       max-width: 380px;
       width: 100%;
@@ -54,17 +54,22 @@
     .lock-box input:focus { border-color: var(--teal); }
 
     .btn {
-      padding: 10px 16px;
+      padding: 10px 14px;
+      min-height: 42px;
       border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
       border: none;
       font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.1s ease;
     }
     .btn:active { transform: scale(0.97); }
     .btn-teal { background: var(--teal); color: #06111a; }
     .btn-pink { background: var(--pink); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: #090c19; }
     .btn-danger { background: #e53e3e; color: #fff; }
     .btn-lock { background: #3182ce; color: #fff; }
 
@@ -72,9 +77,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
       gap: 10px;
+    }
+    .top-bar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .badge {
       display: inline-block;
@@ -84,15 +95,16 @@
       font-weight: 700;
       background: rgba(0,210,190,0.15);
       color: var(--teal);
+      margin-top: 3px;
     }
     .badge-locked { background: rgba(229,62,62,0.15); color: #fc8181; }
 
-    /* Built-in 5-Tune Soft Background Lounge Music Bar */
+    /* Built-in Multi-Genre DJ Track Bar */
     .music-bar {
-      background: linear-gradient(90deg, rgba(0,210,190,0.12), rgba(255,46,147,0.12));
-      border: 1px solid rgba(0,210,190,0.35);
+      background: linear-gradient(90deg, rgba(255,46,147,0.15), rgba(0,210,190,0.15));
+      border: 1px solid rgba(255,46,147,0.45);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       margin-bottom: 14px;
       display: flex;
       align-items: center;
@@ -103,16 +115,19 @@
     .music-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      flex: 1;
     }
     .music-select {
       background: #060812;
       color: #fff;
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 8px 10px;
+      min-height: 38px;
+      min-width: 220px;
+      font-size: 13px;
       font-weight: 700;
       outline: none;
     }
@@ -120,28 +135,35 @@
     .main-layout {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
+      gap: 14px;
     }
     @media (min-width: 900px) {
+      body { padding: 18px; }
       .main-layout {
         grid-template-columns: minmax(0, 1fr) 360px;
         align-items: start;
+        gap: 16px;
+      }
+      .right-sidebar {
+        position: sticky;
+        top: 18px;
       }
     }
 
     .section-card {
       background: var(--card-bg);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       margin-bottom: 14px;
       border: 1px solid rgba(255,255,255,0.08);
     }
     .top-input-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: #060812;
-      padding: 7px 11px;
+      padding: 6px 10px;
+      min-height: 42px;
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.1);
     }
@@ -154,34 +176,9 @@
       outline: none;
     }
 
-    .mode-btn-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .m-btn {
-      background: #060812;
-      border: 1.5px solid rgba(255,255,255,0.12);
-      color: #fff;
-      padding: 11px 8px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-    .m-btn.active {
-      background: var(--pink);
-      color: #fff;
-      border-color: var(--pink);
-      box-shadow: 0 4px 14px rgba(255,46,147,0.35);
-    }
-
     .pattern-btn-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
       gap: 8px;
       margin-top: 10px;
     }
@@ -189,7 +186,8 @@
       background: #060812;
       border: 1px solid rgba(255,255,255,0.1);
       color: #fff;
-      padding: 9px 6px;
+      padding: 10px 8px;
+      min-height: 42px;
       border-radius: 8px;
       font-weight: 700;
       font-size: 12px;
@@ -203,22 +201,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px 14px;
       background: radial-gradient(circle at 50% 35%, #1a2142 0%, #13172c 75%);
     }
     .tumbler-3d-wrapper {
       position: relative;
-      width: 210px;
-      height: 220px;
+      width: 196px;
+      height: 206px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     #tumblerCanvas {
-      width: 196px;
-      height: 196px;
+      width: 184px;
+      height: 184px;
       border-radius: 50%;
       box-shadow: 0 0 35px rgba(0, 210, 190, 0.35), inset 0 0 25px rgba(0, 0, 0, 0.85);
       transition: box-shadow 0.25s ease;
@@ -235,8 +233,8 @@
       100% { transform: translate(0px, 0px) rotate(0deg); }
     }
     .tumbler-stand {
-      width: 120px;
-      height: 14px;
+      width: 112px;
+      height: 13px;
       background: linear-gradient(90deg, #0b0f22, #2c3663, #0b0f22);
       border: 1px solid rgba(0, 210, 190, 0.4);
       border-radius: 0 0 12px 12px;
@@ -245,19 +243,19 @@
     }
 
     .ball-spotlight {
-      font-size: 56px;
+      font-size: clamp(42px, 9vw, 56px);
       font-weight: 900;
       color: var(--pink);
       line-height: 1.15;
-      margin: 6px 0 10px;
-      min-height: 64px;
+      margin: 6px 0 12px;
+      min-height: 60px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-shadow: 0 4px 18px rgba(255, 46, 147, 0.45);
-      padding: 0 12px;
+      padding: 0 10px;
     }
     .ball-spotlight.pop-in {
       animation: ballPop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
@@ -267,21 +265,8 @@
       70% { transform: scale(1.08); }
       100% { transform: scale(1); opacity: 1; }
     }
-    .host-clue-box {
-      background: rgba(6, 8, 18, 0.88);
-      border: 1.5px solid var(--yellow);
-      color: #ffd875;
-      font-size: 14px;
-      font-weight: 800;
-      padding: 10px 16px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      max-width: 580px;
-      text-align: center;
-      display: none;
-    }
 
-    .action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+    .action-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; width: 100%; }
 
     .claims-log {
       max-height: 180px;
@@ -314,12 +299,6 @@
       margin-top: 12px;
       width: 100%;
     }
-    .master-grid.text-mode {
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-      max-height: 250px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
     .grid-num {
       background: #060812;
       padding: 7px 1px;
@@ -336,8 +315,6 @@
     .grid-num.called { background: var(--teal); color: #06111a; border-color: var(--teal); }
 
     .right-sidebar {
-      position: sticky;
-      top: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -346,7 +323,7 @@
     #sideInspectorPanel {
       background: var(--card-bg);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       border: 2px solid var(--teal);
     }
     .inspector-grid {
@@ -362,7 +339,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
       text-align: center;
       padding: 2px;
@@ -434,13 +411,36 @@
     }
     .video-controls-row .btn {
       flex: 1;
-      padding: 9px 12px;
+      padding: 10px 12px;
       font-size: 12px;
     }
     .numbers-away-banner {
       color: #ffffff !important;
       font-weight: bold !important;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Mobile-Friendly Adjustments */
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .top-bar h1 { font-size: 19px; }
+      .top-bar-controls { width: 100%; }
+      .top-bar-controls .btn,
+      .top-bar-controls .top-input-box { flex: 1 1 auto; justify-content: center; }
+      .music-bar { flex-direction: column; align-items: stretch; }
+      .music-controls { width: 100%; }
+      .music-select { flex: 1; min-width: 0; font-size: 14px; }
+      input[type="text"], input[type="number"], select { font-size: 16px !important; }
+      .action-row .btn, .action-row select { flex: 1 1 46%; }
+      #drawBtn { flex: 1 1 100%; font-size: 16px !important; }
+      .master-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .grid-num {
+        padding: 9px 2px;
+        font-size: 13px;
+      }
     }
   </style>
 
@@ -550,8 +550,8 @@
             <span style="color: var(--yellow); font-size: 11px;">Card #${msg.cardNum} (${msg.serialNum || 'N/A'})</span>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <button class="btn btn-teal" style="padding: 4px 8px; font-size: 11px;" onclick="inspectPlayerCardSide('${claimId}', ${msg.cardNum})">🔍 Inspect</button>
-            <button class="btn btn-danger" style="padding: 4px 6px; font-size: 11px;" onclick="clearSingleClaim('${snapshot.key}')">✕</button>
+            <button class="btn btn-teal" style="padding: 6px 10px; min-height: 34px; font-size: 11px;" onclick="inspectPlayerCardSide('${claimId}', ${msg.cardNum})">🔍 Inspect</button>
+            <button class="btn btn-danger" style="padding: 6px 8px; min-height: 34px; font-size: 11px;" onclick="clearSingleClaim('${snapshot.key}')">✕</button>
           </div>
         `;
         log.prepend(item);
@@ -595,7 +595,7 @@
         <h1 style="font-size: 22px; color: var(--teal);">LiveVibe Caller Station</h1>
         <span class="badge" id="lobbyStatusBadge">● Lobby Open (Players Joining)</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <div class="top-bar-controls">
         <div class="top-input-box">
           <span style="font-size: 11px; color: var(--yellow); font-weight: 800;">🎙️ HOST:</span>
           <input type="text" id="hostNameInput" value="Live Host" style="width: 85px;" onchange="updateHostName()" placeholder="Host Name">
@@ -615,71 +615,75 @@
       </div>
     </div>
 
-    <!-- Built-In 5-Tune Soft Background Lounge Music Player -->
+    <!-- Built-In 10-Track Multi-Genre + Happy Birthday Player -->
     <div class="music-bar">
       <div class="music-controls">
-        <span style="font-size: 13px; font-weight: 900; color: var(--teal);">🎶 Soft Lounge Tunes (5 Vibes):</span>
-        <button class="btn btn-teal" id="musicPlayBtn" style="padding: 6px 14px; font-size: 12px;" onclick="toggleLoungeMusic()">▶ Play Tunes</button>
-        <select id="musicStyleSelect" class="music-select" onchange="changeLoungeMusicStyle()">
-          <option value="chill">1. 🎹 Chill Electric Piano</option>
-          <option value="upbeat">2. ✨ Upbeat Game Lounge</option>
-          <option value="spa">3. 🌿 Soft Ambient Pad</option>
-          <option value="bossa">4. 🎷 Smooth Bossa Groove</option>
-          <option value="lofi">5. 🌅 Sunset Lo-Fi Chill</option>
+        <span style="font-size: 13px; font-weight: 900; color: var(--pink);">🎧 Party DJ Tracks:</span>
+        <button class="btn btn-teal" id="musicPlayBtn" style="padding: 6px 14px; min-height: 38px; font-size: 12px;" onclick="togglePartyMusic()">▶ Play Track</button>
+        <select id="musicStyleSelect" class="music-select" onchange="changePartyMusicStyle()">
+          <optgroup label="R&amp;B">
+            <option value="rnb_groove" selected>1. 🎤 Velvet Groove (R&amp;B)</option>
+            <option value="rnb_slow">2. 💜 Midnight Slow Jam (R&amp;B)</option>
+            <option value="rnb_soul">3. ✨ Smooth Soul Bounce (R&amp;B)</option>
+          </optgroup>
+          <optgroup label="Pop">
+            <option value="pop_dance">4. 💃 Dancefloor Pop (Pop)</option>
+            <option value="pop_neon">5. ⚡ Neon Synth Pop (Pop)</option>
+            <option value="pop_radio">6. ☀️ Feel-Good Radio Pop (Pop)</option>
+          </optgroup>
+          <optgroup label="Country">
+            <option value="country_road">7. 🤠 Backroad Country (Country)</option>
+            <option value="country_tonk">8. 🪕 Boot-Scootin' Honky-Tonk (Country)</option>
+          </optgroup>
+          <optgroup label="Hip-Hop">
+            <option value="hiphop_east">9. 🎙️ East Coast Boom Bap (Hip-Hop)</option>
+            <option value="hiphop_west">10. 😎 West Coast Bounce (Hip-Hop)</option>
+          </optgroup>
+          <optgroup label="Celebration">
+            <option value="happy_birthday">11. 🎂 Happy Birthday Song</option>
+          </optgroup>
         </select>
+        <button class="btn btn-yellow" style="padding: 6px 12px; min-height: 38px; font-size: 12px;" onclick="playHappyBirthdayNow()">🎂 Happy Birthday</button>
       </div>
       <div style="display: flex; align-items: center; gap: 8px;">
         <span style="font-size: 11px; color: var(--muted); font-weight: 700;">Volume:</span>
-        <input type="range" id="musicVolumeSlider" min="0" max="100" value="30" oninput="updateLoungeMusicVolume(this.value)" style="width: 100px; accent-color: var(--teal); cursor: pointer;">
+        <input type="range" id="musicVolumeSlider" min="0" max="100" value="40" oninput="updatePartyMusicVolume(this.value)" style="width: 110px; accent-color: var(--pink); cursor: pointer;">
       </div>
     </div>
 
     <div class="main-layout">
       <div>
-        <!-- Game Mode Switcher -->
-        <div class="section-card">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="font-size: 13px; color: var(--pink); text-transform: uppercase;">🎮 Game Mode</h3>
-            <span style="font-size: 11px; color: var(--muted);">Trivia &amp; Emoji modes give a 10-second clue timer before revealing the answer</span>
-          </div>
-          <div class="mode-btn-grid">
-            <button class="m-btn active" onclick="setGameMode('classic', this)">🎱 Classic 75-Ball</button>
-            <button class="m-btn" onclick="setGameMode('trivia', this)">🧠 Trivia Bingo (10s)</button>
-            <button class="m-btn" onclick="setGameMode('emoji', this)">🎬 Movie &amp; TV Emoji (10s)</button>
-          </div>
-        </div>
-
         <!-- Unified Player Card Roster, Assignment & Kick Control -->
         <div class="section-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
             <h3 style="font-size: 13px; color: var(--yellow); text-transform: uppercase;">🎴 Player Card Roster &amp; Control</h3>
             <span style="font-size: 12px; color: var(--teal); font-weight: 700;" id="playerCountBadge">0 Players Checked In</span>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <select id="hostPlayerSelect" style="flex: 2; min-width: 180px; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 13px; outline: none;">
+            <select id="hostPlayerSelect" style="flex: 2; min-width: 170px; min-height: 42px; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 13px; outline: none;">
               <option value="">-- Select Player --</option>
             </select>
-            <input type="number" id="hostCardCountInput" value="2" min="1" max="4" style="width: 64px; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 14px; text-align: center; outline: none;" title="Card Count (Max 4)">
+            <input type="number" id="hostCardCountInput" value="2" min="1" max="4" style="width: 66px; min-height: 42px; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 14px; text-align: center; outline: none;" title="Card Count (Max 4)">
             <button class="btn btn-teal" onclick="assignHostCards()">Assign Cards</button>
             <button class="btn btn-danger" onclick="kickSelectedPlayer()">✕ Kick</button>
           </div>
         </div>
 
         <!-- Custom Banner & Event Theme Selector -->
-        <div class="section-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: end;">
+        <div class="section-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: end;">
           <div>
             <h3 style="font-size: 13px; color: var(--yellow); text-transform: uppercase; margin-bottom: 6px;">🎉 Custom Banner Broadcast</h3>
             <div style="display: flex; gap: 6px;">
-              <input type="text" id="customBannerInput" placeholder="e.g. Happy Birthday Mary!" style="flex: 1; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 13px; outline: none;">
+              <input type="text" id="customBannerInput" placeholder="e.g. Happy Birthday Mary!" style="flex: 1; min-width: 0; min-height: 42px; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 13px; outline: none;">
               <button class="btn btn-pink" onclick="sync()">Push</button>
               <button class="btn" style="background: #2d3748; color: #fff;" onclick="clearBanner()">Clear</button>
             </div>
           </div>
           <div>
             <h3 style="font-size: 13px; color: var(--teal); text-transform: uppercase; margin-bottom: 6px;">🎨 Event Theme</h3>
-            <select id="themeDropdown" style="width: 100%; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 13px; font-weight: 700; outline: none; cursor: pointer;" onchange="setThemeDropdown(this.value)">
-              <option value="none">🚫 No Theme (Clean Dark)</option>
-              <option value="classic" selected>⚡ Electric Teal</option>
+            <select id="themeDropdown" style="width: 100%; min-height: 42px; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #060812; color: #fff; font-size: 13px; font-weight: 700; outline: none; cursor: pointer;" onchange="setThemeDropdown(this.value)">
+              <option value="none" selected>🚫 No Theme (Clean Dark)</option>
+              <option value="classic">⚡ Electric Teal</option>
               <option value="birthday">🎂 Birthday Party</option>
               <option value="happiness">✨ Happiness</option>
               <option value="christmas">🎄 Holiday / Christmas</option>
@@ -690,7 +694,7 @@
         </div>
 
         <div class="section-card">
-          <h3 style="font-size: 13px; color: var(--muted); text-transform: uppercase;">Active Round Pattern</h3>
+          <h3 style="font-size: 13px; color: var(--muted); text-transform: uppercase;">Active Round Pattern (Classic 75-Ball)</h3>
           <div class="pattern-btn-grid">
             <button class="p-btn active" onclick="setGame(1, 'Regular Line', this)">Round 1: Regular Line</button>
             <button class="p-btn" onclick="setGame(2, 'Regular Line', this)">Round 2: Regular Line</button>
@@ -708,27 +712,25 @@
           </div>
 
           <div class="ball-spotlight" id="hostBall">-</div>
-          <div class="host-clue-box" id="hostClueBox"></div>
           
           <div class="action-row">
             <button class="btn btn-teal" id="drawBtn" style="font-size: 15px; padding: 12px 24px;" onclick="shakeAndDraw()">Shake &amp; Draw Ball</button>
             <button class="btn" id="autoCallBtn" style="background: #2d3748; color: #fff; font-size: 14px; padding: 12px 16px;" onclick="toggleAutoCall()">⏱️ Auto-Call: OFF</button>
-            <select id="autoCallSpeed" onchange="updateAutoCallSpeed()" style="background: #060812; color: var(--teal); border: 1px solid rgba(0,210,190,0.4); border-radius: 8px; padding: 10px 10px; font-size: 13px; font-weight: 800; outline: none; cursor: pointer;" title="Auto-Call Pace">
+            <select id="autoCallSpeed" onchange="updateAutoCallSpeed()" style="background: #060812; color: var(--teal); border: 1px solid rgba(0,210,190,0.4); border-radius: 8px; min-height: 42px; padding: 10px; font-size: 13px; font-weight: 800; outline: none; cursor: pointer;" title="Auto-Call Pace">
               <option value="5000">5s (Fast)</option>
               <option value="8000" selected>8s (Normal)</option>
               <option value="12000">12s (Relaxed)</option>
               <option value="15000">15s (Slow)</option>
             </select>
-            <button class="btn btn-pink" id="revealNowBtn" style="display: none; font-size: 14px; padding: 12px 18px;" onclick="revealAnswerImmediately()">Reveal Answer Now</button>
             <button class="btn" style="background: #3182ce; color: #fff;" onclick="nextGame()">Next Round (Keep Cards)</button>
             <button class="btn btn-danger" onclick="resetNewSession()">New Session (Wipe Players)</button>
           </div>
-          <div id="autoCallStatus" style="font-size: 11.5px; color: var(--teal); font-weight: 800; margin-top: 8px; display: none;"></div>
+          <div id="autoCallStatus" style="font-size: 11.5px; color: var(--teal); font-weight: 800; margin-top: 8px; display: none; text-align: center;"></div>
         </div>
 
         <div class="section-card">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="font-size: 13px; color: var(--muted); text-transform: uppercase;" id="masterBoardTitle">Master 75-Ball Board</h3>
+            <h3 style="font-size: 13px; color: var(--muted); text-transform: uppercase;">Master 75-Ball Board</h3>
             <span id="callCounter" class="numbers-away-banner" style="font-size: 13px;">0 / 75 Drawn</span>
           </div>
           <div class="master-grid" id="masterGrid"></div>
@@ -739,7 +741,7 @@
         <div id="sideInspectorPanel">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
             <h3 style="color: var(--teal); font-size: 14px; text-transform: uppercase;">🔍 Card Inspector</h3>
-            <button id="clearVerifyBtn" class="btn btn-danger" style="display: none; padding: 3px 8px; font-size: 10px;" onclick="clearInspectedCard()">✕ Clear Verification</button>
+            <button id="clearVerifyBtn" class="btn btn-danger" style="display: none; padding: 4px 8px; min-height: 30px; font-size: 10px;" onclick="clearInspectedCard()">✕ Clear Verification</button>
           </div>
           <p style="color: var(--muted); font-size: 11px; margin-bottom: 10px;">Inspect winning player cards side-by-side (broadcasts live when inspected).</p>
           <div id="sideInspectorContent">
@@ -749,7 +751,7 @@
           <div class="section-card" id="claimsSection" style="display: none; margin-top: 12px; margin-bottom: 0; padding: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <h3 style="font-size: 12px; color: var(--pink); text-transform: uppercase;">🚨 Bingo Claims</h3>
-              <button class="btn btn-danger" style="padding: 2px 6px; font-size: 10px;" onclick="clearAllClaims()">Clear</button>
+              <button class="btn btn-danger" style="padding: 3px 8px; min-height: 28px; font-size: 10px;" onclick="clearAllClaims()">Clear</button>
             </div>
             <div class="claims-log" id="claimsLog" style="max-height: 160px;"></div>
           </div>
@@ -786,301 +788,380 @@
     const VDO_HOST_CAM_ID = "LiveVibeHostCam";
 
     // ==========================================
-    // 5 BUILT-IN SOFT LOUNGE BACKGROUND TUNES
+    // 10 MULTI-GENRE TRACKS + HAPPY BIRTHDAY
     // ==========================================
-    let loungeAudioCtx = null;
-    let loungeMasterGain = null;
-    let loungeTimer = null;
-    let loungePlaying = false;
-    let loungeStep = 0;
+    let partyAudioCtx = null;
+    let partyMasterGain = null;
+    let partyTimer = null;
+    let partyPlaying = false;
+    let partyStep = 0;
 
-    const LOUNGE_CHORDS = {
-      chill: {
-        tempo: 1800,
-        wave: "sine",
-        chords: [
-          [261.63, 329.63, 392.00, 493.88],
-          [220.00, 261.63, 329.63, 392.00],
-          [174.61, 220.00, 261.63, 329.63],
-          [196.00, 246.94, 293.66, 349.23]
+    // Musical note frequencies (Hz)
+    const N = {
+      C3: 130.81, Db3: 138.59, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Gb3: 185.00, G3: 196.00, Ab3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
+      C4: 261.63, Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Gb4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, Db5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Gb5: 739.99, G5: 783.99, Ab5: 830.61, A5: 880.00, Bb5: 932.33, B5: 987.77
+    };
+
+    const PARTY_TRACKS = {
+      // 1. R&B: Velvet Groove
+      rnb_groove: {
+        tempo: 480,
+        leadWave: "sine",
+        chordWave: "triangle",
+        steps: [
+          { bass: N.A3, lead: N.E5,  chord: [N.C4, N.E4, N.G4, N.B4], kick: true },
+          { bass: null, lead: N.D5,  chord: null, kick: false, snare: true },
+          { bass: N.G3, lead: N.C5,  chord: [N.B3, N.D4, N.G4], kick: true },
+          { bass: N.E3, lead: N.A4,  chord: null, kick: false, snare: true },
+          { bass: N.F3, lead: N.C5,  chord: [N.F4, N.A4, N.C5, N.E5], kick: true },
+          { bass: null, lead: N.B4,  chord: null, kick: false, snare: true },
+          { bass: N.E3, lead: N.G4,  chord: [N.E4, N.G4, N.B4, N.D5], kick: true },
+          { bass: N.G3, lead: N.A4,  chord: null, kick: false, snare: true }
         ]
       },
-      upbeat: {
-        tempo: 1200,
-        wave: "triangle",
-        chords: [
-          [293.66, 369.99, 440.00, 523.25],
-          [246.94, 293.66, 369.99, 440.00],
-          [196.00, 246.94, 293.66, 369.99],
-          [220.00, 277.18, 329.63, 392.00]
+      // 2. R&B: Midnight Slow Jam
+      rnb_slow: {
+        tempo: 620,
+        leadWave: "sine",
+        chordWave: "sine",
+        steps: [
+          { bass: N.Db3, lead: N.Ab4, chord: [N.F4, N.Ab4, N.C5, N.Eb5], kick: true },
+          { bass: null,  lead: N.F4,  chord: null, kick: false },
+          { bass: N.Bb3, lead: N.Eb5, chord: [N.Db4, N.F4, N.Ab4, N.C5], kick: false, snare: true },
+          { bass: null,  lead: N.Db5, chord: null, kick: true },
+          { bass: N.Ab3, lead: N.C5,  chord: [N.Eb4, N.G4, N.Bb4, N.D5], kick: true },
+          { bass: null,  lead: N.Bb4, chord: null, kick: false },
+          { bass: N.Db3, lead: N.Ab4, chord: [N.F4, N.Ab4, N.C5, N.Eb5], kick: false, snare: true },
+          { bass: N.Eb3, lead: N.G4,  chord: null, kick: true }
         ]
       },
-      spa: {
-        tempo: 2400,
-        wave: "sine",
-        chords: [
-          [220.00, 329.63, 440.00],
-          [196.00, 293.66, 392.00],
-          [174.61, 261.63, 349.23],
-          [196.00, 293.66, 392.00]
+      // 3. R&B: Smooth Soul Bounce
+      rnb_soul: {
+        tempo: 460,
+        leadWave: "triangle",
+        chordWave: "sine",
+        steps: [
+          { bass: N.D3, lead: N.A4,  chord: [N.F4, N.A4, N.C5, N.E5], kick: true },
+          { bass: N.D3, lead: N.C5,  chord: null, kick: false, snare: true },
+          { bass: N.G3, lead: N.D5,  chord: [N.G4, N.B4, N.D5, N.F5], kick: true },
+          { bass: N.A3, lead: N.E5,  chord: null, kick: false, snare: true },
+          { bass: N.C4, lead: N.G5,  chord: [N.E4, N.G4, N.B4, N.D5], kick: true },
+          { bass: N.A3, lead: N.E5,  chord: null, kick: false, snare: true },
+          { bass: N.G3, lead: N.D5,  chord: [N.F4, N.A4, N.C5], kick: true },
+          { bass: N.A3, lead: N.C5,  chord: null, kick: false, snare: true }
         ]
       },
-      bossa: {
-        tempo: 1500,
-        wave: "triangle",
-        chords: [
-          [174.61, 220.00, 261.63, 329.63],
-          [196.00, 246.94, 293.66, 349.23],
-          [164.81, 196.00, 246.94, 293.66],
-          [220.00, 261.63, 329.63, 392.00]
+      // 4. Pop: Dancefloor Pop
+      pop_dance: {
+        tempo: 390,
+        leadWave: "triangle",
+        chordWave: "sawtooth",
+        steps: [
+          { bass: N.C3, lead: N.G5, chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: N.C3, lead: N.E5, chord: null, kick: true, snare: true },
+          { bass: N.A3, lead: N.A5, chord: [N.A3, N.C4, N.E4], kick: true },
+          { bass: N.A3, lead: N.G5, chord: null, kick: true, snare: true },
+          { bass: N.F3, lead: N.F5, chord: [N.F3, N.A3, N.C4], kick: true },
+          { bass: N.F3, lead: N.E5, chord: null, kick: true, snare: true },
+          { bass: N.G3, lead: N.D5, chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: N.G3, lead: N.E5, chord: null, kick: true, snare: true }
         ]
       },
-      lofi: {
-        tempo: 2000,
-        wave: "sine",
-        chords: [
-          [246.94, 293.66, 369.99, 440.00],
-          [196.00, 246.94, 293.66, 369.99],
-          [146.83, 220.00, 277.18, 329.63],
-          [185.00, 220.00, 277.18, 329.63]
+      // 5. Pop: Neon Synth Pop
+      pop_neon: {
+        tempo: 410,
+        leadWave: "sawtooth",
+        chordWave: "triangle",
+        steps: [
+          { bass: N.E3, lead: N.B4,  chord: [N.E4, N.G4, N.B4], kick: true },
+          { bass: N.E3, lead: N.D5,  chord: null, kick: false, snare: true },
+          { bass: N.C3, lead: N.E5,  chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: N.C3, lead: N.D5,  chord: null, kick: false, snare: true },
+          { bass: N.G3, lead: N.B4,  chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: N.G3, lead: N.A4,  chord: null, kick: false, snare: true },
+          { bass: N.D3, lead: N.A4,  chord: [N.D4, N.Gb4, N.A4], kick: true },
+          { bass: N.D3, lead: N.B4,  chord: null, kick: false, snare: true }
+        ]
+      },
+      // 6. Pop: Feel-Good Radio Pop
+      pop_radio: {
+        tempo: 420,
+        leadWave: "triangle",
+        chordWave: "triangle",
+        steps: [
+          { bass: N.G3, lead: N.D5,  chord: [N.G4, N.B4, N.D5], kick: true },
+          { bass: null, lead: N.E5,  chord: null, kick: false, snare: true },
+          { bass: N.E3, lead: N.G5,  chord: [N.E4, N.G4, N.B4], kick: true },
+          { bass: null, lead: N.E5,  chord: null, kick: false, snare: true },
+          { bass: N.C3, lead: N.D5,  chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: null, lead: N.B4,  chord: null, kick: false, snare: true },
+          { bass: N.D3, lead: N.A4,  chord: [N.D4, N.Gb4, N.A4], kick: true },
+          { bass: N.D3, lead: N.B4,  chord: null, kick: false, snare: true }
+        ]
+      },
+      // 7. Country: Backroad Country
+      country_road: {
+        tempo: 430,
+        leadWave: "triangle",
+        chordWave: "triangle",
+        steps: [
+          { bass: N.D3, lead: N.A4,  chord: [N.D4, N.Gb4, N.A4], kick: true },
+          { bass: N.A3, lead: N.Gb4, chord: null, kick: false, snare: true },
+          { bass: N.G3, lead: N.B4,  chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: N.D3, lead: N.D5,  chord: null, kick: false, snare: true },
+          { bass: N.A3, lead: N.E5,  chord: [N.A3, N.Db4, N.E4], kick: true },
+          { bass: N.E3, lead: N.Db5, chord: null, kick: false, snare: true },
+          { bass: N.D3, lead: N.A4,  chord: [N.D4, N.Gb4, N.A4], kick: true },
+          { bass: N.A3, lead: N.Gb4, chord: null, kick: false, snare: true }
+        ]
+      },
+      // 8. Country: Boot-Scootin' Honky-Tonk
+      country_tonk: {
+        tempo: 380,
+        leadWave: "triangle",
+        chordWave: "triangle",
+        steps: [
+          { bass: N.A3, lead: N.E5,  chord: [N.A3, N.C4, N.E4], kick: true },
+          { bass: N.E3, lead: N.C5,  chord: null, kick: false, snare: true },
+          { bass: N.A3, lead: N.A4,  chord: [N.A3, N.C4, N.E4], kick: true },
+          { bass: N.E3, lead: N.C5,  chord: null, kick: false, snare: true },
+          { bass: N.D3, lead: N.F5,  chord: [N.D4, N.F4, N.A4], kick: true },
+          { bass: N.A3, lead: N.E5,  chord: null, kick: false, snare: true },
+          { bass: N.E3, lead: N.B4,  chord: [N.E4, N.Ab4, N.B4], kick: true },
+          { bass: N.E3, lead: N.Db5, chord: null, kick: false, snare: true }
+        ]
+      },
+      // 9. Hip-Hop: East Coast Boom Bap
+      hiphop_east: {
+        tempo: 490,
+        leadWave: "sine",
+        chordWave: "triangle",
+        steps: [
+          { bass: N.C3, lead: N.G4,  chord: [N.Eb4, N.G4, N.Bb4], kick: true },
+          { bass: null, lead: null,  chord: null, kick: true },
+          { bass: N.C3, lead: N.Bb4, chord: null, kick: false, snare: true },
+          { bass: N.Eb3,lead: N.C5,  chord: [N.Eb4, N.G4, N.Bb4], kick: true },
+          { bass: N.Ab3,lead: N.Eb5, chord: [N.Ab3, N.C4, N.Eb4], kick: true },
+          { bass: null, lead: N.D5,  chord: null, kick: false, snare: true },
+          { bass: N.G3, lead: N.Bb4, chord: [N.G3, N.Bb3, N.D4], kick: true },
+          { bass: null, lead: N.G4,  chord: null, kick: false, snare: true }
+        ]
+      },
+      // 10. Hip-Hop: West Coast Bounce
+      hiphop_west: {
+        tempo: 470,
+        leadWave: "sawtooth",
+        chordWave: "sine",
+        steps: [
+          { bass: N.F3, lead: N.C5,  chord: [N.F3, N.Ab3, N.C4], kick: true },
+          { bass: N.Ab3,lead: N.Eb5, chord: null, kick: false },
+          { bass: N.Bb3,lead: N.Db5, chord: null, kick: false, snare: true },
+          { bass: N.C4, lead: N.C5,  chord: [N.F3, N.Ab3, N.C4], kick: true },
+          { bass: N.Db3,lead: N.F5,  chord: [N.Db4, N.F4, N.Ab4], kick: true },
+          { bass: N.C3, lead: N.Eb5, chord: null, kick: false },
+          { bass: N.Bb3,lead: N.Db5, chord: null, kick: false, snare: true },
+          { bass: N.C3, lead: N.C5,  chord: null, kick: true }
+        ]
+      },
+      // 11. Celebration: Happy Birthday Song (Full 24-beat melody)
+      happy_birthday: {
+        tempo: 420,
+        leadWave: "triangle",
+        chordWave: "sine",
+        steps: [
+          // "Hap-py Birth-day to You"
+          { bass: N.C3, lead: N.G4, chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: null, lead: N.G4, chord: null, kick: false },
+          { bass: N.G3, lead: N.A4, chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: null, lead: N.G4, chord: null, kick: false },
+          { bass: N.C3, lead: N.C5, chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: null, lead: N.B4, chord: null, kick: false },
+
+          // "Hap-py Birth-day to You"
+          { bass: N.G3, lead: N.G4, chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: null, lead: N.G4, chord: null, kick: false },
+          { bass: N.C3, lead: N.A4, chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: null, lead: N.G4, chord: null, kick: false },
+          { bass: N.F3, lead: N.D5, chord: [N.F4, N.A4, N.C5], kick: true },
+          { bass: null, lead: N.C5, chord: null, kick: false },
+
+          // "Hap-py Birth-day dear [Friend]"
+          { bass: N.C3, lead: N.G4, chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: null, lead: N.G4, chord: null, kick: false },
+          { bass: N.C3, lead: N.G5, chord: [N.C5, N.E5, N.G5], kick: true },
+          { bass: null, lead: N.E5, chord: null, kick: false },
+          { bass: N.F3, lead: N.C5, chord: [N.F4, N.A4, N.C5], kick: true },
+          { bass: null, lead: N.B4, chord: null, kick: false },
+
+          // "Hap-py Birth-day to You!"
+          { bass: N.G3, lead: N.A4, chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: null, lead: N.F5, chord: null, kick: false },
+          { bass: N.G3, lead: N.F5, chord: [N.G3, N.B3, N.D4], kick: true },
+          { bass: null, lead: N.E5, chord: null, kick: false },
+          { bass: N.C3, lead: N.C5, chord: [N.C4, N.E4, N.G4], kick: true },
+          { bass: N.G3, lead: N.C5, chord: [N.C4, N.E4, N.G4], kick: true, snare: true }
         ]
       }
     };
 
-    function startLoungeInterval() {
-      if (loungeTimer) clearInterval(loungeTimer);
-      const style = document.getElementById("musicStyleSelect").value || "chill";
-      const preset = LOUNGE_CHORDS[style] || LOUNGE_CHORDS.chill;
-      playLoungeStep();
-      loungeTimer = setInterval(playLoungeStep, preset.tempo);
+    function ensurePartyAudio() {
+      if (!partyAudioCtx) {
+        partyAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        partyMasterGain = partyAudioCtx.createGain();
+        const vol = (parseInt(document.getElementById("musicVolumeSlider").value) || 40) / 100;
+        partyMasterGain.gain.setValueAtTime(vol * 0.26, partyAudioCtx.currentTime);
+        partyMasterGain.connect(partyAudioCtx.destination);
+      }
+      if (partyAudioCtx.state === "suspended") {
+        partyAudioCtx.resume();
+      }
     }
 
-    function toggleLoungeMusic() {
+    function startPartyInterval() {
+      if (partyTimer) clearInterval(partyTimer);
+      const key = document.getElementById("musicStyleSelect").value || "rnb_groove";
+      const track = PARTY_TRACKS[key] || PARTY_TRACKS.rnb_groove;
+      playPartyStep();
+      partyTimer = setInterval(playPartyStep, track.tempo);
+    }
+
+    function setMusicPlayingUI(active) {
       const btn = document.getElementById("musicPlayBtn");
-      if (loungePlaying) {
-        loungePlaying = false;
-        if (loungeTimer) clearInterval(loungeTimer);
-        btn.innerText = "▶ Play Tunes";
-        btn.style.background = "var(--teal)";
-        btn.style.color = "#06111a";
-      } else {
-        if (!loungeAudioCtx) {
-          loungeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          loungeMasterGain = loungeAudioCtx.createGain();
-          const vol = (parseInt(document.getElementById("musicVolumeSlider").value) || 30) / 100;
-          loungeMasterGain.gain.setValueAtTime(vol * 0.25, loungeAudioCtx.currentTime);
-          loungeMasterGain.connect(loungeAudioCtx.destination);
-        }
-        if (loungeAudioCtx.state === "suspended") loungeAudioCtx.resume();
-        loungePlaying = true;
-        btn.innerText = "⏸ Pause Tunes";
+      if (!btn) return;
+      if (active) {
+        btn.innerText = "⏸ Pause Track";
         btn.style.background = "var(--pink)";
         btn.style.color = "#fff";
-        startLoungeInterval();
+      } else {
+        btn.innerText = "▶ Play Track";
+        btn.style.background = "var(--teal)";
+        btn.style.color = "#06111a";
       }
     }
 
-    function changeLoungeMusicStyle() {
-      loungeStep = 0;
-      if (loungePlaying) startLoungeInterval();
-    }
-
-    function updateLoungeMusicVolume(val) {
-      if (loungeMasterGain && loungeAudioCtx) {
-        loungeMasterGain.gain.setTargetAtTime((val / 100) * 0.25, loungeAudioCtx.currentTime, 0.05);
+    function togglePartyMusic() {
+      if (partyPlaying) {
+        partyPlaying = false;
+        if (partyTimer) clearInterval(partyTimer);
+        setMusicPlayingUI(false);
+      } else {
+        ensurePartyAudio();
+        partyPlaying = true;
+        setMusicPlayingUI(true);
+        startPartyInterval();
       }
     }
 
-    function playLoungeStep() {
-      if (!loungePlaying || !loungeAudioCtx || !loungeMasterGain) return;
-      const style = document.getElementById("musicStyleSelect").value || "chill";
-      const preset = LOUNGE_CHORDS[style] || LOUNGE_CHORDS.chill;
-      const chord = preset.chords[loungeStep % preset.chords.length];
-      const now = loungeAudioCtx.currentTime;
-      const dur = preset.tempo / 1000;
-
-      chord.forEach((freq, idx) => {
-        const osc = loungeAudioCtx.createOscillator();
-        const noteGain = loungeAudioCtx.createGain();
-        osc.type = preset.wave;
-        osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-
-        noteGain.gain.setValueAtTime(0.001, now + idx * 0.06);
-        noteGain.gain.linearRampToValueAtTime(0.18 / chord.length, now + idx * 0.06 + 0.12);
-        noteGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-
-        osc.connect(noteGain);
-        noteGain.connect(loungeMasterGain);
-        osc.start(now + idx * 0.06);
-        osc.stop(now + dur + 0.05);
-      });
-
-      loungeStep++;
+    function playHappyBirthdayNow() {
+      const sel = document.getElementById("musicStyleSelect");
+      if (sel) sel.value = "happy_birthday";
+      partyStep = 0;
+      ensurePartyAudio();
+      partyPlaying = true;
+      setMusicPlayingUI(true);
+      startPartyInterval();
     }
 
-    // ==========================================
-    // 75-ITEM TRIVIA & EMOJI MOVIE DECKS
-    // ==========================================
-    const TRIVIA_DECK = [
-      { q: "Which planet is known as the Red Planet?", a: "Mars" },
-      { q: "What is the largest ocean on Earth?", a: "Pacific Ocean" },
-      { q: "Who painted the Mona Lisa?", a: "Leonardo da Vinci" },
-      { q: "What is the capital city of France?", a: "Paris" },
-      { q: "How many continents are there on Earth?", a: "7 Continents" },
-      { q: "Which mammal is known as the King of the Jungle?", a: "Lion" },
-      { q: "What is the chemical symbol for Gold?", a: "Au" },
-      { q: "In which year did the Titanic sink?", a: "1912" },
-      { q: "Who wrote the play Romeo and Juliet?", a: "Shakespeare" },
-      { q: "What is the fastest land animal?", a: "Cheetah" },
-      { q: "Which US state is known as the Sunshine State?", a: "Florida" },
-      { q: "What is the hardest natural substance on Earth?", a: "Diamond" },
-      { q: "How many players are on a standard soccer team on the field?", a: "11 Players" },
-      { q: "Which planet is closest to the Sun?", a: "Mercury" },
-      { q: "What is the capital of Japan?", a: "Tokyo" },
-      { q: "Who was the first person to walk on the Moon?", a: "Neil Armstrong" },
-      { q: "What is the largest mammal in the world?", a: "Blue Whale" },
-      { q: "Which country gifted the Statue of Liberty to the US?", a: "France" },
-      { q: "How many stripes are on the US flag?", a: "13 Stripes" },
-      { q: "What is the smallest prime number?", a: "2" },
-      { q: "Which organ pumps blood through the human body?", a: "Heart" },
-      { q: "What is the tallest mountain in the world?", a: "Mount Everest" },
-      { q: "Which gas do plants absorb from the atmosphere?", a: "Carbon Dioxide" },
-      { q: "In what city is the Colosseum located?", a: "Rome" },
-      { q: "How many teeth does an adult human normally have?", a: "32 Teeth" },
-      { q: "What is the currency of the United Kingdom?", a: "Pound Sterling" },
-      { q: "Which Disney movie features Elsa and Anna?", a: "Frozen" },
-      { q: "What is the longest river in the world?", a: "Nile River" },
-      { q: "Who invented the telephone?", a: "Alexander Graham Bell" },
-      { q: "What is the freezing point of water in Fahrenheit?", a: "32°F" },
-      { q: "Which superhero is known as the Caped Crusader?", a: "Batman" },
-      { q: "How many sides does a hexagon have?", a: "6 Sides" },
-      { q: "What is the main ingredient in guacamole?", a: "Avocado" },
-      { q: "Which planet has the most visible rings?", a: "Saturn" },
-      { q: "What is the capital of Italy?", a: "Rome" },
-      { q: "Which bird is a universal symbol of peace?", a: "Dove" },
-      { q: "How many days are in a leap year?", a: "366 Days" },
-      { q: "What is the largest desert in the world?", a: "Antarctica" },
-      { q: "Who sang 'Thriller' in 1982?", a: "Michael Jackson" },
-      { q: "What is the chemical symbol for Water?", a: "H2O" },
-      { q: "Which country is home to the kangaroo?", a: "Australia" },
-      { q: "How many keys are on a standard full-size piano?", a: "88 Keys" },
-      { q: "What is the capital of Canada?", a: "Ottawa" },
-      { q: "Which instrument has 6 strings and is strummed?", a: "Guitar" },
-      { q: "What is the largest state in the US by area?", a: "Alaska" },
-      { q: "Who is known as the Queen of Pop?", a: "Madonna" },
-      { q: "How many colors are in a standard rainbow?", a: "7 Colors" },
-      { q: "What is the boiling point of water in Celsius?", a: "100°C" },
-      { q: "Which animal is the tallest in the world?", a: "Giraffe" },
-      { q: "In what sport do you score a touchdown?", a: "Football" },
-      { q: "What is the capital of Spain?", a: "Madrid" },
-      { q: "Which gem is red in color?", a: "Ruby" },
-      { q: "How many bones are in the adult human body?", a: "206 Bones" },
-      { q: "Which planet is the largest in our solar system?", a: "Jupiter" },
-      { q: "What is the name of Harry Potter's pet owl?", a: "Hedwig" },
-      { q: "Which US city is known as the Windy City?", a: "Chicago" },
-      { q: "What is the primary language spoken in Brazil?", a: "Portuguese" },
-      { q: "How many minutes are in two hours?", a: "120 Minutes" },
-      { q: "Which metal is liquid at room temperature?", a: "Mercury" },
-      { q: "What is the capital of Egypt?", a: "Cairo" },
-      { q: "Who painted 'The Starry Night'?", a: "Vincent van Gogh" },
-      { q: "Which sea creature has three hearts?", a: "Octopus" },
-      { q: "What is the smallest US state by area?", a: "Rhode Island" },
-      { q: "In which sport is the Wimbledon tournament played?", a: "Tennis" },
-      { q: "What is the main gas found in the air we breathe?", a: "Nitrogen" },
-      { q: "How many zeros are in one million?", a: "6 Zeros" },
-      { q: "Which city hosted the 2024 Summer Olympics?", a: "Paris" },
-      { q: "What is the name of the toy cowboy in Toy Story?", a: "Woody" },
-      { q: "Which vitamin is produced when skin is exposed to sunlight?", a: "Vitamin D" },
-      { q: "What is the capital of Germany?", a: "Berlin" },
-      { q: "How many cards are in a standard deck (no jokers)?", a: "52 Cards" },
-      { q: "Which planet is known as the Morning Star?", a: "Venus" },
-      { q: "What is the fastest bird in a dive?", a: "Peregrine Falcon" },
-      { q: "Which US state is famous for potatoes?", a: "Idaho" },
-      { q: "What is the national animal of the United States?", a: "Bald Eagle" }
-    ];
+    function changePartyMusicStyle() {
+      partyStep = 0;
+      if (partyPlaying) startPartyInterval();
+    }
 
-    const EMOJI_MOVIES_DECK = [
-      { q: "🦁 👑 🌅", a: "The Lion King" },
-      { q: "🚢 🧊 💔", a: "Titanic" },
-      { q: "🧙‍♂️ ⚡ 🦉", a: "Harry Potter" },
-      { q: "🕷️ 🕸️ 🏙️", a: "Spider-Man" },
-      { q: "❄️ ⛄ 👸", a: "Frozen" },
-      { q: "🦖 🌴 🚙", a: "Jurassic Park" },
-      { q: "👻 🚫 🔫", a: "Ghostbusters" },
-      { q: "🦈 🏖️ 🚤", a: "Jaws" },
-      { q: "👽 🚲 🌕", a: "E.T." },
-      { q: "🤠 🚀 🧸", a: "Toy Story" },
-      { q: "🐠 🔍 🌊", a: "Finding Nemo" },
-      { q: "👠 🎃 🕛", a: "Cinderella" },
-      { q: "🌹 👹 🕯️", a: "Beauty & The Beast" },
-      { q: "🧞‍♂️ 🪔 🐒", a: "Aladdin" },
-      { q: "🍫 🏭 🎫", a: "Willy Wonka" },
-      { q: "🌪️ 👠 🌈", a: "Wizard of Oz" },
-      { q: "🦇 🃏 🌃", a: "The Dark Knight" },
-      { q: "🥊 🏃‍♂️ 🔔", a: "Rocky" },
-      { q: "🕶️ 💊 🟢", a: "The Matrix" },
-      { q: "🚗 ⚡ 🕰️", a: "Back to the Future" },
-      { q: "🏴‍☠️ 🧭 🏝️", a: "Pirates of Caribbean" },
-      { q: "🐼 🥋 🥟", a: "Kung Fu Panda" },
-      { q: "🐀 👨‍🍳 🍲", a: "Ratatouille" },
-      { q: "🎈 🏠 👴", a: "Up" },
-      { q: "🎸 💀 🇲🇽", a: "Coco" },
-      { q: "🌊 🪝 🌺", a: "Moana" },
-      { q: "🕯️ 🦋 🏡", a: "Encanto" },
-      { q: "👹 💚 🐴", a: "Shrek" },
-      { q: "🦸‍♂️ 🛡️ 🔨", a: "The Avengers" },
-      { q: "🐆 👑 🌍", a: "Black Panther" },
-      { q: "⭐ ⚔️ 🤖", a: "Star Wars" },
-      { q: "💍 🌋 🧝‍♂️", a: "Lord of the Rings" },
-      { q: "🏠 😱 🎄", a: "Home Alone" },
-      { q: "🧝‍♂️ 🍝 🎅", a: "Elf" },
-      { q: "💚 🎄 🐶", a: "The Grinch" },
-      { q: "☕ 🛋️ 🗽", a: "Friends (TV)" },
-      { q: "📄 📎 ☕", a: "The Office (TV)" },
-      { q: "🧪 🚐 💎", a: "Breaking Bad (TV)" },
-      { q: "🐉 ⚔️ ❄️", a: "Game of Thrones (TV)" },
-      { q: "🚲 💡 👾", a: "Stranger Things (TV)" },
-      { q: "🦑 🟢 🔴", a: "Squid Game (TV)" },
-      { q: "👑 🇬🇧 🏰", a: "The Crown (TV)" },
-      { q: "🏥 🩺 ❤️", a: "Grey's Anatomy (TV)" },
-      { q: "🍩 💛 👨‍👩‍👧‍👦", a: "The Simpsons (TV)" },
-      { q: "🍍 🍔 🌊", a: "SpongeBob (TV)" },
-      { q: "🏀 🏆 🐐", a: "Space Jam" },
-      { q: "🏎️ ⚡ 🏁", a: "Cars" },
-      { q: "🐝 🍯 🌸", a: "Bee Movie" },
-      { q: "🤖 🌱 🚀", a: "WALL-E" },
-      { q: "🧠 😊 😢", a: "Inside Out" },
-      { q: "👠 💄 👜", a: "Devil Wears Prada" },
-      { q: "💖 💅 🎀", a: "Legally Blonde" },
-      { q: "📅 📓 💕", a: "Mean Girls" },
-      { q: "🎤 🎶 🏆", a: "Pitch Perfect" },
-      { q: "💃 🕺 🍉", a: "Dirty Dancing" },
-      { q: "⚡ 🚗 🎶", a: "Grease" },
-      { q: "☔ 🎶 🎩", a: "Singin' in the Rain" },
-      { q: "🏔️ 🎶 🐐", a: "Sound of Music" },
-      { q: "☂️ 👜 🐧", a: "Mary Poppins" },
-      { q: "🐺 📈 💰", a: "Wolf of Wall Street" },
-      { q: "🕵️‍♂️ 🔍 🎻", a: "Sherlock Holmes" },
-      { q: "🍸 🤵 🔫", a: "James Bond 007" },
-      { q: "🕶️ 👽 💥", a: "Men in Black" },
-      { q: "🦍 🏢 ✈️", a: "King Kong" },
-      { q: "🦖 🔥 🏙️", a: "Godzilla" },
-      { q: "🚌 💣 ⏱️", a: "Speed" },
-      { q: "✈️ 😎 🏍️", a: "Top Gun" },
-      { q: "🏃‍♂️ 🍫 🦐", a: "Forrest Gump" },
-      { q: "🏐 🏝️ 🔥", a: "Cast Away" },
-      { q: "🔨 🧱 🌧️", a: "Shawshank Redemption" },
-      { q: "🍝 🤵 🌹", a: "The Godfather" },
-      { q: "🏹 🔥 🐦", a: "The Hunger Games" },
-      { q: "🧛‍♂️ 🐺 🍎", a: "Twilight" },
-      { q: "🎩 🐇 🫖", a: "Alice in Wonderland" },
-      { q: "🧜‍♀️ 🦀 🔱", a: "The Little Mermaid" }
-    ];
+    function updatePartyMusicVolume(val) {
+      if (partyMasterGain && partyAudioCtx) {
+        partyMasterGain.gain.setTargetAtTime((val / 100) * 0.26, partyAudioCtx.currentTime, 0.05);
+      }
+    }
+
+    function playPartyStep() {
+      if (!partyPlaying || !partyAudioCtx || !partyMasterGain) return;
+      const key = document.getElementById("musicStyleSelect").value || "rnb_groove";
+      const track = PARTY_TRACKS[key] || PARTY_TRACKS.rnb_groove;
+      const stepData = track.steps[partyStep % track.steps.length];
+      const now = partyAudioCtx.currentTime;
+      const dur = (track.tempo / 1000) * 0.88;
+
+      if (stepData.bass) {
+        const bassOsc = partyAudioCtx.createOscillator();
+        const bassGain = partyAudioCtx.createGain();
+        bassOsc.type = "triangle";
+        bassOsc.frequency.setValueAtTime(stepData.bass, now);
+        bassGain.gain.setValueAtTime(0.001, now);
+        bassGain.gain.linearRampToValueAtTime(0.26, now + 0.015);
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        bassOsc.connect(bassGain);
+        bassGain.connect(partyMasterGain);
+        bassOsc.start(now);
+        bassOsc.stop(now + dur + 0.02);
+      }
+
+      if (stepData.lead) {
+        const leadOsc = partyAudioCtx.createOscillator();
+        const leadGain = partyAudioCtx.createGain();
+        leadOsc.type = track.leadWave;
+        leadOsc.frequency.setValueAtTime(stepData.lead, now);
+        const peakLead = track.leadWave === "sawtooth" ? 0.09 : 0.17;
+        leadGain.gain.setValueAtTime(0.001, now);
+        leadGain.gain.linearRampToValueAtTime(peakLead, now + 0.02);
+        leadGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        leadOsc.connect(leadGain);
+        leadGain.connect(partyMasterGain);
+        leadOsc.start(now);
+        leadOsc.stop(now + dur + 0.02);
+      }
+
+      if (Array.isArray(stepData.chord)) {
+        stepData.chord.forEach((freq) => {
+          const osc = partyAudioCtx.createOscillator();
+          const noteGain = partyAudioCtx.createGain();
+          osc.type = track.chordWave;
+          const peakChord = track.chordWave === "sawtooth" ? 0.05 : 0.09;
+          osc.frequency.setValueAtTime(freq, now);
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.linearRampToValueAtTime(peakChord / stepData.chord.length, now + 0.02);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          osc.connect(noteGain);
+          noteGain.connect(partyMasterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        });
+      }
+
+      if (stepData.kick) {
+        const kickOsc = partyAudioCtx.createOscillator();
+        const kickGain = partyAudioCtx.createGain();
+        kickOsc.type = "sine";
+        kickOsc.frequency.setValueAtTime(135, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        kickGain.gain.setValueAtTime(0.28, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        kickOsc.connect(kickGain);
+        kickGain.connect(partyMasterGain);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.13);
+      }
+
+      if (stepData.snare) {
+        const snareOsc = partyAudioCtx.createOscillator();
+        const snareGain = partyAudioCtx.createGain();
+        snareOsc.type = "square";
+        snareOsc.frequency.setValueAtTime(210, now);
+        snareOsc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+        snareGain.gain.setValueAtTime(0.08, now);
+        snareGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        snareOsc.connect(snareGain);
+        snareGain.connect(partyMasterGain);
+        snareOsc.start(now);
+        snareOsc.stop(now + 0.1);
+      }
+
+      partyStep++;
+    }
 
     let calledSet = new Set();
-    let gameMode = "classic"; // 'classic' | 'trivia' | 'emoji'
     let currentGame = { round: 1, name: "Regular Line" };
-    let currentTheme = "classic";
+    let currentTheme = "none";
     let currentPin = "7722";
     let isLobbyLocked = false;
     let isDrawing = false;
@@ -1091,10 +1172,6 @@
     window.kickedPlayerIds = kickedPlayerIds;
     window.latestInspectedCard = null;
     window.sync = sync;
-
-    let pendingDrawIndex = null;
-    let clueCountdownTimer = null;
-    let clueSecondsLeft = 0;
 
     let autoCallEnabled = false;
     let autoCallTimer = null;
@@ -1113,22 +1190,8 @@
       return "O";
     }
 
-    function formatItemForMode(n) {
-      if (gameMode === "trivia") {
-        return TRIVIA_DECK[n - 1] ? TRIVIA_DECK[n - 1].a : `Answer`;
-      } else if (gameMode === "emoji") {
-        return EMOJI_MOVIES_DECK[n - 1] ? EMOJI_MOVIES_DECK[n - 1].a : `Movie`;
-      }
+    function formatBallLabel(n) {
       return `${getLetter(n)}-${n}`;
-    }
-
-    function getClueForMode(n) {
-      if (gameMode === "trivia") {
-        return TRIVIA_DECK[n - 1] ? TRIVIA_DECK[n - 1].q : "";
-      } else if (gameMode === "emoji") {
-        return EMOJI_MOVIES_DECK[n - 1] ? EMOJI_MOVIES_DECK[n - 1].q : "";
-      }
-      return "";
     }
 
     function init3DTumbler() {
@@ -1293,8 +1356,7 @@
         ctx.font = `900 ${Math.max(9, Math.round(sr * 0.52))}px system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const badgeLabel = gameMode === "emoji" ? "🎬" : (gameMode === "trivia" ? "?" : `${b.letter}${b.num}`);
-        ctx.fillText(badgeLabel, sx, sy + 0.5);
+        ctx.fillText(`${b.letter}${b.num}`, sx, sy + 0.5);
       });
 
       const glassRim = ctx.createLinearGradient(0, cy - sphereRadius, 0, cy + sphereRadius);
@@ -1441,75 +1503,15 @@
       alert("Banner cleared from player screens.");
     }
 
-    function clearActiveClueTimer() {
-      if (clueCountdownTimer) {
-        clearInterval(clueCountdownTimer);
-        clueCountdownTimer = null;
-      }
-      pendingDrawIndex = null;
-      clueSecondsLeft = 0;
-      const revBtn = document.getElementById("revealNowBtn");
-      if (revBtn) revBtn.style.display = "none";
-    }
-
-    function setGameMode(mode, btn) {
-      if (calledSet.size > 0 || pendingDrawIndex !== null) {
-        if (!confirm("Switching Game Mode will reset the current board and issue fresh cards to players. Continue?")) return;
-      }
-      stopAutoCall();
-      clearActiveClueTimer();
-      document.querySelectorAll(".mode-btn-grid .m-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      gameMode = mode;
-
-      calledSet.clear();
-      clearInspectedCard();
-      document.getElementById("hostBall").innerText = "-";
-      document.getElementById("hostBall").style.fontSize = "56px";
-      document.getElementById("hostClueBox").style.display = "none";
-      document.getElementById("callCounter").innerText = "0 / 75 Drawn";
-
-      const drawBtn = document.getElementById("drawBtn");
-      const boardTitle = document.getElementById("masterBoardTitle");
-      if (mode === "trivia") {
-        drawBtn.innerText = "Shake & Ask Trivia (10s)";
-        boardTitle.innerText = "Master 75-Answer Trivia Board";
-      } else if (mode === "emoji") {
-        drawBtn.innerText = "Shake & Draw Emoji Clue (10s)";
-        boardTitle.innerText = "Master 75-Movie & TV Board";
-      } else {
-        drawBtn.innerText = "Shake & Draw Ball";
-        boardTitle.innerText = "Master 75-Ball Board";
-      }
-
-      if (typeof window.clearAllClaims === 'function') window.clearAllClaims();
-      initGrid();
-      sync("MODE_CHANGE");
-    }
-
     function initGrid() {
       const g = document.getElementById("masterGrid");
       if (!g) return;
       g.innerHTML = "";
-      if (gameMode === "trivia" || gameMode === "emoji") {
-        g.classList.add("text-mode");
-      } else {
-        g.classList.remove("text-mode");
-      }
-
       for (let i = 1; i <= 75; i++) {
         const d = document.createElement("div");
         d.className = "grid-num";
         d.id = `ball_${i}`;
-        if (gameMode === "trivia") {
-          d.innerText = TRIVIA_DECK[i - 1].a;
-          d.title = `Q: ${TRIVIA_DECK[i - 1].q} | A: ${TRIVIA_DECK[i - 1].a}`;
-        } else if (gameMode === "emoji") {
-          d.innerText = EMOJI_MOVIES_DECK[i - 1].a;
-          d.title = `${EMOJI_MOVIES_DECK[i - 1].q} → ${EMOJI_MOVIES_DECK[i - 1].a}`;
-        } else {
-          d.innerText = i;
-        }
+        d.innerText = `${getLetter(i)}${i}`;
         g.appendChild(d);
       }
     }
@@ -1519,7 +1521,7 @@
         stopAutoCall("Auto-Call paused.");
       } else {
         if (calledSet.size >= 75) {
-          alert("All 75 items have already been drawn!");
+          alert("All 75 balls have already been drawn!");
           return;
         }
         autoCallEnabled = true;
@@ -1533,7 +1535,7 @@
         statusEl.style.display = "block";
         statusEl.innerText = `● Auto-Call active — calling every ${sec}s (pauses automatically on Bingo claim)`;
 
-        if (!isDrawing && pendingDrawIndex === null) {
+        if (!isDrawing) {
           shakeAndDraw();
         }
       }
@@ -1569,12 +1571,12 @@
       }
       if (!autoCallEnabled) return;
       if (calledSet.size >= 75) {
-        stopAutoCall("All 75 items drawn.");
+        stopAutoCall("All 75 balls drawn.");
         return;
       }
       const delay = parseInt(document.getElementById("autoCallSpeed").value) || 8000;
       autoCallTimer = setTimeout(() => {
-        if (autoCallEnabled && !isDrawing && pendingDrawIndex === null) {
+        if (autoCallEnabled && !isDrawing) {
           shakeAndDraw();
         }
       }, delay);
@@ -1588,23 +1590,22 @@
         statusEl.style.display = "block";
         statusEl.innerText = `● Auto-Call active — calling every ${sec}s (pauses automatically on Bingo claim)`;
       }
-      if (!isDrawing && pendingDrawIndex === null) {
+      if (!isDrawing) {
         scheduleNextAutoCall();
       }
     }
 
     function shakeAndDraw() {
-      if (isDrawing || pendingDrawIndex !== null) return;
+      if (isDrawing) return;
       if (calledSet.size >= 75) {
-        stopAutoCall("All 75 items drawn.");
-        alert("All 75 items have been drawn!");
+        stopAutoCall("All 75 balls drawn.");
+        alert("All 75 balls have been drawn!");
         return;
       }
 
       isDrawing = true;
       const canvas = document.getElementById("tumblerCanvas");
       const spotlight = document.getElementById("hostBall");
-      const clueBox = document.getElementById("hostClueBox");
       const drawBtn = document.getElementById("drawBtn");
 
       drawBtn.disabled = true;
@@ -1612,9 +1613,8 @@
       canvas.classList.add("shaking-glow");
       spotlight.classList.remove("pop-in");
       spotlight.innerText = "Shaking...";
-      spotlight.style.fontSize = "40px";
+      spotlight.style.fontSize = "38px";
       spotlight.style.color = "var(--teal)";
-      clueBox.style.display = "none";
 
       tumblerBalls.forEach(b => {
         b.vy -= (6 + Math.random() * 6);
@@ -1633,80 +1633,18 @@
         } while (calledSet.has(n));
 
         isDrawing = false;
-
-        if (gameMode === "trivia" || gameMode === "emoji") {
-          pendingDrawIndex = n;
-          clueSecondsLeft = 10;
-          const clueText = getClueForMode(n);
-          const answerText = formatItemForMode(n);
-
-          spotlight.style.fontSize = gameMode === "emoji" ? "44px" : "22px";
-          spotlight.style.color = "var(--yellow)";
-          spotlight.innerText = gameMode === "emoji" ? clueText : `❓ ${clueText}`;
-          void spotlight.offsetWidth;
-          spotlight.classList.add("pop-in");
-
-          clueBox.style.display = "block";
-          clueBox.innerText = `⏳ Revealing answer in ${clueSecondsLeft}s... (Host Preview Answer: ${answerText})`;
-
-          document.getElementById("revealNowBtn").style.display = "inline-block";
-
-          if (callerVoiceEnabled && 'speechSynthesis' in window && gameMode === "trivia") {
-            const utter = new SpeechSynthesisUtterance(clueText);
-            utter.rate = 0.92;
-            window.speechSynthesis.speak(utter);
-          }
-
-          sync("CLUE_ACTIVE", clueText, clueSecondsLeft);
-
-          clueCountdownTimer = setInterval(() => {
-            clueSecondsLeft--;
-            if (clueSecondsLeft > 0) {
-              clueBox.innerText = `⏳ Revealing answer in ${clueSecondsLeft}s... (Host Preview Answer: ${answerText})`;
-              sync("CLUE_ACTIVE", clueText, clueSecondsLeft);
-            } else {
-              revealAnswerImmediately();
-            }
-          }, 1000);
-
-        } else {
-          finalizeRevealedItem(n);
-        }
+        finalizeRevealedBall(n);
       }, 1500);
     }
 
-    function revealAnswerImmediately() {
-      if (pendingDrawIndex === null) return;
-      const n = pendingDrawIndex;
-      clearActiveClueTimer();
-      finalizeRevealedItem(n);
-    }
-
-    function finalizeRevealedItem(n) {
+    function finalizeRevealedBall(n) {
       calledSet.add(n);
-      const displayStr = formatItemForMode(n);
+      const displayStr = formatBallLabel(n);
       const spotlight = document.getElementById("hostBall");
-      const clueBox = document.getElementById("hostClueBox");
       const drawBtn = document.getElementById("drawBtn");
 
-      if (gameMode === "trivia") {
-        const item = TRIVIA_DECK[n - 1];
-        spotlight.style.fontSize = "28px";
-        spotlight.innerText = `✅ ${item.a}`;
-        clueBox.style.display = "block";
-        clueBox.innerText = `Q: "${item.q}" → ANSWER: ${item.a}`;
-      } else if (gameMode === "emoji") {
-        const item = EMOJI_MOVIES_DECK[n - 1];
-        spotlight.style.fontSize = "28px";
-        spotlight.innerText = `🎬 ${item.a}`;
-        clueBox.style.display = "block";
-        clueBox.innerText = `Clue: ${item.q} → MOVIE/SHOW: ${item.a}`;
-      } else {
-        spotlight.style.fontSize = "56px";
-        spotlight.innerText = displayStr;
-        clueBox.style.display = "none";
-      }
-
+      spotlight.style.fontSize = "clamp(42px, 9vw, 56px)";
+      spotlight.innerText = displayStr;
       spotlight.style.color = "var(--pink)";
       void spotlight.offsetWidth;
       spotlight.classList.add("pop-in");
@@ -1716,13 +1654,13 @@
       document.getElementById("callCounter").innerText = `${calledSet.size} / 75 Drawn`;
 
       if (callerVoiceEnabled && 'speechSynthesis' in window) {
-        const spoken = gameMode === "classic" ? displayStr.replace("-", " ") : `The answer is ${displayStr}`;
+        const spoken = displayStr.replace("-", " ");
         const utter = new SpeechSynthesisUtterance(spoken);
         utter.rate = 0.94;
         window.speechSynthesis.speak(utter);
       }
 
-      sync(displayStr, "", 0);
+      sync(displayStr);
       drawBtn.disabled = false;
       drawBtn.style.opacity = "1";
       scheduleNextAutoCall();
@@ -1740,14 +1678,12 @@
     }
 
     function nextGame() {
-      if (!confirm("Clear called items for the next round? Players keep their cards and stay in the room.")) return;
+      if (!confirm("Clear called balls for the next round? Players keep their cards and stay in the room.")) return;
       stopAutoCall();
-      clearActiveClueTimer();
       calledSet.clear();
       clearInspectedCard();
       document.getElementById("hostBall").innerText = "-";
       document.getElementById("hostBall").style.fontSize = "56px";
-      document.getElementById("hostClueBox").style.display = "none";
       document.getElementById("callCounter").innerText = "0 / 75 Drawn";
       document.getElementById("drawBtn").disabled = false;
       document.getElementById("drawBtn").style.opacity = "1";
@@ -1759,13 +1695,11 @@
     function resetNewSession() {
       if (!confirm("Start a brand-new session? This will wipe connected players, claims, and issue fresh cards.")) return;
       stopAutoCall();
-      clearActiveClueTimer();
       calledSet.clear();
       kickedPlayerIds.clear();
       clearInspectedCard();
       document.getElementById("hostBall").innerText = "-";
       document.getElementById("hostBall").style.fontSize = "56px";
-      document.getElementById("hostClueBox").style.display = "none";
       document.getElementById("callCounter").innerText = "0 / 75 Drawn";
       document.getElementById("drawBtn").disabled = false;
       document.getElementById("drawBtn").style.opacity = "1";
@@ -1794,7 +1728,7 @@
       sync();
     }
 
-    function sync(latest = null, activeClue = "", clueCountdown = 0) {
+    function sync(latest = null) {
       if (!window.database) return;
       const bannerInput = document.getElementById("customBannerInput");
       const bannerText = bannerInput ? bannerInput.value.trim() : "";
@@ -1802,7 +1736,7 @@
       const data = {
         hostName: hostName,
         roomPin: currentPin,
-        gameMode: gameMode,
+        gameMode: "classic",
         game: currentGame,
         theme: currentTheme,
         customBanner: bannerText,
@@ -1815,8 +1749,6 @@
         kickedIds: Array.from(kickedPlayerIds),
         called: Array.from(calledSet),
         latest: latest,
-        activeClue: activeClue,
-        clueCountdown: clueCountdown,
         lobbyLocked: isLobbyLocked,
         time: Date.now()
       };
@@ -1866,26 +1798,22 @@
             const isCalled = calledSet.has(cell.val);
             const dagClass = cell.dabbed ? "insp-tile dabbed" : "insp-tile";
             const borderStyle = (isCalled && !cell.dabbed) ? "border: 2px solid var(--pink);" : "";
-            const label = formatItemForMode(cell.val);
-            html += `<div class="${dagClass}" style="${borderStyle}; color:${cell.dabbed ? '#06111a' : '#fff'}; font-size:${gameMode === 'classic' ? '12px' : '8px'};">${label}</div>`;
+            html += `<div class="${dagClass}" style="${borderStyle}; color:${cell.dabbed ? '#06111a' : '#fff'}; font-size:12px;">${cell.val}</div>`;
           }
         });
       });
 
       html += `</div><p style="color:var(--muted); font-size:10px; margin-top:6px; text-align:center;">Pink border = Called but not dabbed by player.</p>`;
 
-      if (gameMode === "classic") {
-        html += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1);">
-          <div style="font-size:10px; font-weight:900; color:var(--teal); margin-bottom:4px; text-transform:uppercase;">Master Board Reference (${calledSet.size}/75)</div>
-          <div style="display:grid; grid-template-columns:repeat(15, minmax(0, 1fr)); gap:2px;">`;
-        for (let b = 1; b <= 75; b++) {
-          const hit = calledSet.has(b);
-          html += `<div style="background:${hit ? 'var(--teal)' : '#13172c'}; color:${hit ? '#06111a' : 'var(--muted)'}; font-size:8.5px; font-weight:800; text-align:center; padding:2px 0; border-radius:2px;">${b}</div>`;
-        }
-        html += `</div></div>`;
+      html += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:10px; font-weight:900; color:var(--teal); margin-bottom:4px; text-transform:uppercase;">Master Board Reference (${calledSet.size}/75)</div>
+        <div style="display:grid; grid-template-columns:repeat(15, minmax(0, 1fr)); gap:2px;">`;
+      for (let b = 1; b <= 75; b++) {
+        const hit = calledSet.has(b);
+        html += `<div style="background:${hit ? 'var(--teal)' : '#13172c'}; color:${hit ? '#06111a' : 'var(--muted)'}; font-size:8.5px; font-weight:800; text-align:center; padding:2px 0; border-radius:2px;">${b}</div>`;
       }
+      html += `</div></div></div>`;
 
-      html += `</div>`;
       panel.innerHTML = html;
     };
   </script>
