@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LiveVibe Bingo | Live Player Arena</title>
   <style>
     :root {
@@ -15,7 +15,9 @@
       --dab: #00d2be;
       --text: #ffffff;
       --muted: #9aa5be;
-      --card-border: #00d2be;
+      --card-border: #2d3748;
+      --body-wallpaper: none;
+      --card-wallpaper: none;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { 
@@ -28,6 +30,7 @@
       min-height: 100vh; 
       display: flex; 
       flex-direction: column; 
+      overflow-x: hidden;
       transition: background 0.5s ease;
     }
 
@@ -38,14 +41,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 500;
     }
     .login-box {
       background: var(--card-bg);
       border: 2px solid var(--teal);
       border-radius: 16px;
-      padding: 32px 26px;
+      padding: 30px 22px;
       max-width: 400px;
       width: 100%;
       text-align: center;
@@ -58,6 +61,7 @@
     .input-group input {
       width: 100%;
       padding: 12px;
+      min-height: 46px;
       border-radius: 8px;
       border: 2px solid rgba(255,255,255,0.15);
       background: #060812;
@@ -69,6 +73,7 @@
     .btn-enter {
       width: 100%;
       padding: 14px;
+      min-height: 48px;
       background: var(--pink);
       color: #fff;
       border: none;
@@ -82,7 +87,7 @@
     header {
       background: rgba(19, 23, 44, 0.95);
       backdrop-filter: blur(8px);
-      padding: 8px 16px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -90,21 +95,33 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .header-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .player-pill {
       background: rgba(0,210,190,0.15);
       border: 1px solid var(--teal);
-      padding: 4px 12px;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--teal);
     }
     .game-pattern-badge {
       background: rgba(255,46,147,0.15);
       border: 1px solid var(--pink);
-      padding: 4px 12px;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--pink);
     }
@@ -112,19 +129,28 @@
       background: rgba(248, 192, 40, 0.15);
       border: 1px solid var(--yellow);
       color: #ffd875;
-      padding: 4px 12px;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.3px;
+    }
+    .header-btn {
+      border: none;
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .custom-banner {
       background: linear-gradient(90deg, rgba(255,46,147,0.4), rgba(0,210,190,0.4));
       border-bottom: 3px solid var(--yellow);
       text-align: center;
-      padding: 7px;
-      font-size: 16px;
+      padding: 7px 12px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--yellow);
       letter-spacing: 0.5px;
@@ -133,12 +159,11 @@
       z-index: 100;
     }
 
-    /* ENLARGED LAPTOP DUAL VIEW ARENA */
     .arena-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
-      padding: 12px 16px;
+      gap: 12px;
+      padding: 12px 14px;
       max-width: 1520px;
       margin: 0 auto;
       width: 100%;
@@ -147,6 +172,8 @@
       .arena-grid {
         grid-template-columns: 470px minmax(0, 1fr);
         align-items: start;
+        gap: 14px;
+        padding: 12px 16px;
       }
     }
 
@@ -155,7 +182,12 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
-      max-width: 470px;
+      max-width: 100%;
+    }
+    @media (min-width: 920px) {
+      .host-feed-pane {
+        max-width: 470px;
+      }
     }
 
     .live-stage-card {
@@ -200,8 +232,8 @@
       justify-content: center;
     }
     #playerTumblerCanvas {
-      width: 104px;
-      height: 104px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
     }
     .cam-label-tag {
@@ -231,7 +263,6 @@
       pointer-events: none;
     }
 
-    /* Current Ball / Trivia Clue / Emoji Clue Call Bar */
     .broadcast-bar {
       background: rgba(20, 24, 47, 0.95);
       backdrop-filter: blur(8px);
@@ -251,9 +282,9 @@
       flex: 1;
     }
     .big-ball {
-      width: 60px;
-      height: 60px;
-      min-width: 60px;
+      width: 58px;
+      height: 58px;
+      min-width: 58px;
       flex-shrink: 0;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ff5cb1, var(--pink));
@@ -296,7 +327,7 @@
       border-radius: 50%;
       background: #060812;
       color: var(--teal);
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -304,19 +335,7 @@
       border: 1px solid var(--teal);
       flex-shrink: 0;
     }
-    .mini-text-pill {
-      padding: 3px 7px;
-      border-radius: 12px;
-      background: #060812;
-      color: var(--teal);
-      font-size: 9.5px;
-      font-weight: 800;
-      border: 1px solid var(--teal);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
 
-    /* Master 75-Ball Board (Shown in Classic Mode) + Stacked Verified Card Mirror */
     .board-and-verify-wrap {
       display: flex;
       flex-direction: column;
@@ -368,10 +387,6 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .verified-card-mirror.full-span {
-      max-width: 265px;
-      margin: 0 auto;
-    }
     .mirror-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -387,21 +402,14 @@
       justify-content: center;
       text-align: center;
       padding: 2px;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 900;
       line-height: 1.05;
-      word-break: break-word;
       overflow: hidden;
-    }
-    .mirror-tile.text-mirror {
-      font-size: 8px;
-      font-weight: 800;
-      min-height: 36px;
     }
     .mirror-tile.dabbed { background: var(--teal); color: #06111a; }
     .mirror-tile.free { background: rgba(255,46,147,0.3); color: var(--yellow); font-size: 7.5px; }
 
-    /* Right Pane: Enlarged Uniform Cards */
     .cards-pane {
       display: flex;
       flex-direction: column;
@@ -410,58 +418,40 @@
       width: 100%;
     }
 
-    .clue-prompt-banner {
-      background: linear-gradient(90deg, rgba(248,192,40,0.3), rgba(255,46,147,0.3));
-      border: 2px solid var(--yellow);
-      border-radius: 10px;
-      padding: 10px 14px;
-      text-align: center;
-      display: none;
-      box-shadow: 0 4px 16px rgba(248, 192, 40, 0.25);
-    }
-    .clue-prompt-banner .clue-timer-tag {
-      display: inline-block;
-      background: var(--yellow);
-      color: #060812;
-      font-size: 11.5px;
-      font-weight: 900;
-      padding: 2px 10px;
-      border-radius: 12px;
-      margin-bottom: 4px;
-    }
-    .clue-prompt-banner .clue-main-text {
-      font-size: 17px;
-      font-weight: 900;
-      color: #fff;
-      letter-spacing: 0.4px;
-    }
-
     .status-banner {
       background: rgba(20, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       text-align: center;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       font-weight: 900;
-      font-size: 13.5px;
+      font-size: 13px;
       color: #ffffff !important;
       border: 1px solid rgba(255,255,255,0.12);
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
       text-shadow: 0 2px 4px rgba(0,0,0,0.8);
       line-height: 1.35;
     }
-    .status-banner.need-two { background: rgba(0, 210, 190, 0.22); border: 1.5px solid var(--teal); color: #fff !important; }
-    .status-banner.need-one { background: rgba(248, 192, 40, 0.35); border: 2px solid var(--yellow); color: #fff !important; }
-    .status-banner.bingo-ready { background: rgba(255, 46, 147, 0.45); border: 2px solid var(--pink); animation: pulseReady 0.8s infinite alternate; }
-    @keyframes pulseReady {
-      0% { opacity: 0.85; }
-      100% { opacity: 1; }
+    .status-banner.flash-waiting {
+      background: rgba(248, 192, 40, 0.32);
+      border: 2px solid var(--yellow);
+      color: #fff !important;
+      animation: flashAlertText 0.65s infinite alternate;
+    }
+    .status-banner.bingo-ready {
+      background: rgba(255, 46, 147, 0.45);
+      border: 2px solid var(--pink);
+      animation: flashAlertText 0.5s infinite alternate;
+    }
+    @keyframes flashAlertText {
+      0% { transform: scale(0.99); opacity: 0.85; }
+      100% { transform: scale(1.01); opacity: 1; }
     }
 
     .accessibility-bar {
       background: rgba(15, 18, 36, 0.92);
       backdrop-filter: blur(8px);
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
       display: flex;
       align-items: center;
@@ -471,8 +461,8 @@
       gap: 10px;
       border: 1px solid rgba(255,255,255,0.08);
     }
-    .color-picker { display: flex; align-items: center; gap: 7px; }
-    .color-dot { width: 18px; height: 18px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .color-picker { display: flex; align-items: center; gap: 8px; }
+    .color-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
     .color-dot.active { border-color: #fff; transform: scale(1.15); }
 
     .btn-bingo-top {
@@ -481,7 +471,8 @@
       font-size: 14px;
       font-weight: 900;
       border: 2px solid rgba(255,255,255,0.35);
-      padding: 8px 24px;
+      padding: 10px 22px;
+      min-height: 42px;
       border-radius: 50px;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(255,46,147,0.55);
@@ -490,7 +481,6 @@
     }
     .btn-bingo-top:active { transform: scale(0.96); }
 
-    /* Uniform Enlarged Card Grid Across All Modes */
     .cards-container {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(235px, 275px));
@@ -515,6 +505,7 @@
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
+    /* Top-of-Card Status Line */
     .card-alert-strip {
       position: relative;
       z-index: 2;
@@ -524,32 +515,33 @@
       padding: 4px 6px;
       border-radius: 5px;
       margin-bottom: 5px;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       display: none;
+      line-height: 1.25;
     }
-    .card-alert-strip.two-away {
+    .card-alert-strip.away-badge {
       display: block;
-      background: rgba(0, 210, 190, 0.25);
+      background: rgba(0, 210, 190, 0.2);
       border: 1px solid var(--teal);
       color: var(--teal);
     }
-    .card-alert-strip.one-away {
+    .card-alert-strip.flash-one-number {
       display: block;
       background: #f8c028;
       color: #060812;
-      box-shadow: 0 0 12px rgba(248, 192, 40, 0.95);
-      animation: flashOneAway 0.55s infinite alternate;
+      box-shadow: 0 0 14px rgba(248, 192, 40, 0.95);
+      animation: flashOneNumber 0.55s infinite alternate;
     }
     .card-alert-strip.bingo-hit {
       display: block;
       background: #ff2e93;
       color: #ffffff;
       box-shadow: 0 0 14px rgba(255, 46, 147, 0.95);
-      animation: flashOneAway 0.45s infinite alternate;
+      animation: flashOneNumber 0.45s infinite alternate;
     }
-    @keyframes flashOneAway {
-      0% { transform: scale(0.98); opacity: 0.88; }
-      100% { transform: scale(1.01); opacity: 1; }
+    @keyframes flashOneNumber {
+      0% { transform: scale(0.98); opacity: 0.85; }
+      100% { transform: scale(1.02); opacity: 1; }
     }
     
     .bingo-card::before {
@@ -613,17 +605,11 @@
       user-select: none;
       border: 1.5px solid rgba(255,255,255,0.16);
       line-height: 1.05;
-      word-break: break-word;
       overflow: hidden;
-    }
-    .tile.text-tile {
-      font-size: 8.5px;
-      font-weight: 800;
     }
     .tile.free { background: rgba(255,46,147,0.4); border-color: var(--pink); color: var(--yellow); font-size: 8px; }
     .tile.dabbed { background: var(--dab) !important; color: #06111a !important; font-weight: 900; box-shadow: 0 0 8px var(--dab); border-color: #fff !important; }
 
-    /* End-to-End Full-Width Player Video Lounge Spanning Both Columns Across Entire Page */
     .player-lounge-card {
       grid-column: 1 / -1;
       width: 100%;
@@ -644,9 +630,11 @@
     .lounge-controls-row {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .cam-toggle-btn {
-      padding: 6px 12px;
+      padding: 7px 12px;
+      min-height: 36px;
       border-radius: 6px;
       font-size: 11.5px;
       font-weight: 800;
@@ -705,16 +693,40 @@
       align-items: center;
       justify-content: center;
       z-index: 1000;
-      padding: 20px;
+      padding: 16px;
     }
     .win-box {
       background: var(--card-bg);
       border: 3px solid var(--teal);
       border-radius: 16px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       text-align: center;
       max-width: 400px;
       width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 8px 10px; }
+      .arena-grid { padding: 10px; gap: 10px; }
+      .cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .bingo-card { padding: 6px; }
+      .tile { font-size: 13.5px; }
+      .col-header { font-size: 11.5px; }
+      .card-title { font-size: 10px; }
+      .card-serial { font-size: 8.5px; }
+      .accessibility-bar { justify-content: center; }
+      .btn-bingo-top { width: 100%; order: -1; font-size: 15px; }
+      .lounge-cams-grid { flex-direction: column; }
+      .my-self-cam-box { width: 100%; height: 150px; }
+      .players-scene-box { width: 100%; height: 150px; }
+      .player-master-grid {
+        grid-template-columns: repeat(15, minmax(0, 1fr));
+        gap: 2px;
+      }
+      .p-grid-num { font-size: 8.5px; padding: 3px 0; }
     }
   </style>
 
@@ -769,7 +781,7 @@
         </div>
         <div class="input-group">
           <label>4-Digit Event PIN</label>
-          <input type="password" id="pPin" required maxlength="4" placeholder="From Host" style="text-align: center; letter-spacing: 4px;">
+          <input type="password" id="pPin" required maxlength="4" inputmode="numeric" placeholder="From Host" style="text-align: center; letter-spacing: 4px;">
         </div>
         <button type="submit" class="btn-enter">Enter Game Arena</button>
       </form>
@@ -777,24 +789,22 @@
   </div>
 
   <header>
-    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+    <div class="header-pills">
       <span class="player-pill" id="playerNameDisplay">Player</span>
-      <span class="player-pill" style="border-color: var(--yellow); color: var(--yellow);" id="gameModeBadge">🎱 Classic 75-Ball</span>
+      <span class="player-pill" style="border-color: var(--yellow); color: var(--yellow);">🎱 Classic 75-Ball</span>
       <span class="game-pattern-badge" id="gamePatternDisplay">Round 1: Regular Line</span>
       <span class="caller-badge" id="hostNameBadge">🎙️ Live Host</span>
     </div>
-    <div style="display: flex; align-items: center; gap: 8px;">
-      <button onclick="enableAudioEngine()" style="background: var(--teal); color: #060812; border: none; padding: 5px 11px; border-radius: 14px; font-size: 11px; font-weight: 800; cursor: pointer;">🔊 Audio</button>
-      <button onclick="logoutPlayer()" style="background: #e53e3e; color: #fff; border: none; padding: 5px 11px; border-radius: 14px; font-size: 11px; font-weight: 900; cursor: pointer;">🚪 Logout</button>
+    <div class="header-actions">
+      <button class="header-btn" onclick="enableAudioEngine()" style="background: var(--teal); color: #060812;">🔊 Audio</button>
+      <button class="header-btn" onclick="logoutPlayer()" style="background: #e53e3e; color: #fff;">🚪 Logout</button>
       <div style="font-size: 11px; color: var(--muted);" id="connectionStatus">● Connected</div>
     </div>
   </header>
 
   <div class="custom-banner" id="customBanner">🎉 <span id="customBannerText"></span> 🎉</div>
 
-  <!-- ENLARGED LAPTOP DUAL VIEW ARENA -->
   <div class="arena-grid">
-    <!-- Left Pane: Host Cam + 3D Shaker + Ball Call Bar + Classic Master Board & Stacked Verified Card Mirror -->
     <div class="host-feed-pane">
       <div class="live-stage-card">
         <div class="stage-split-row">
@@ -807,13 +817,12 @@
 
           <div class="player-tumbler-box">
             <span class="live-dot-badge" style="background: var(--teal); color: #06111a;">● 3D SHAKER</span>
-            <canvas id="playerTumblerCanvas" width="208" height="208"></canvas>
+            <canvas id="playerTumblerCanvas" width="192" height="192"></canvas>
             <span class="cam-label-tag" id="shakerStatusTag">Ready</span>
           </div>
         </div>
       </div>
 
-      <!-- Current Call Bar -->
       <div class="broadcast-bar">
         <div class="current-ball-container">
           <div class="big-ball" id="activeBall">-</div>
@@ -830,11 +839,10 @@
         </div>
       </div>
 
-      <!-- Classic Master 75-Ball Board (Hidden during Trivia/Emoji) + Verified Card Mirror -->
       <div class="board-and-verify-wrap" id="boardAndVerifyWrap">
         <div class="player-master-card" id="playerMasterCard">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span id="playerMasterTitle" style="font-size: 10px; color: var(--teal); font-weight: 900; text-transform: uppercase;">Master 75-Ball Board</span>
+            <span style="font-size: 10px; color: var(--teal); font-weight: 900; text-transform: uppercase;">Master 75-Ball Board</span>
             <span id="playerMasterCounter" style="font-size: 10px; color: var(--muted); font-weight: 700;">0 / 75</span>
           </div>
           <div class="player-master-grid" id="playerMasterGrid"></div>
@@ -850,20 +858,14 @@
       </div>
     </div>
 
-    <!-- Right Pane: Clue Banner, Multi-Card Status, Action Bar, Uniform Cards -->
     <div class="cards-pane">
-      <div class="clue-prompt-banner" id="cluePromptBanner">
-        <div class="clue-timer-tag" id="clueTimerTag">⏳ GUESS NOW: 10s</div>
-        <div class="clue-main-text" id="clueMainText"></div>
-      </div>
-
       <div class="status-banner" id="statusBanner">
         Monitoring your cards across all rounds...
       </div>
 
       <div class="accessibility-bar">
         <div style="display: flex; align-items: center; gap: 7px;">
-          <input type="checkbox" id="autoDabToggle" checked style="width: 16px; height: 16px; cursor: pointer;">
+          <input type="checkbox" id="autoDabToggle" checked style="width: 18px; height: 18px; cursor: pointer;">
           <label for="autoDabToggle" style="cursor: pointer; font-weight: 700; color: var(--muted);">Auto-Dab &amp; Auto-Call</label>
         </div>
 
@@ -880,7 +882,6 @@
       <div class="cards-container" id="cardsGridContainer"></div>
     </div>
 
-    <!-- End-to-End Full-Width Player Video Lounge Spanning Entire Bottom Row -->
     <div class="player-lounge-card">
       <div class="lounge-header-row">
         <span style="font-size: 11.5px; font-weight: 900; color: var(--teal); text-transform: uppercase;">👥 Live Player Lounge (Up to 75 Guests)</span>
@@ -921,53 +922,16 @@
       summer: { name: "Summer Party", icon: "☀️", wallpaper: "url('summer.jpg')", border: "#64ffda", teal: "#64ffda", pink: "#ff007f", dab: "#f72585" }
     };
 
-    const TRIVIA_ANSWERS_DECK = [
-      "Mars", "Pacific Ocean", "Leonardo da Vinci", "Paris", "7 Continents",
-      "Lion", "Au", "1912", "Shakespeare", "Cheetah",
-      "Florida", "Diamond", "11 Players", "Mercury", "Tokyo",
-      "Neil Armstrong", "Blue Whale", "France", "13 Stripes", "2",
-      "Heart", "Mount Everest", "Carbon Dioxide", "Rome", "32 Teeth",
-      "Pound Sterling", "Frozen", "Nile River", "Alexander Graham Bell", "32°F",
-      "Batman", "6 Sides", "Avocado", "Saturn", "Rome",
-      "Dove", "366 Days", "Antarctica", "Michael Jackson", "H2O",
-      "Australia", "88 Keys", "Ottawa", "Guitar", "Alaska",
-      "Madonna", "7 Colors", "100°C", "Giraffe", "Football",
-      "Madrid", "Ruby", "206 Bones", "Jupiter", "Hedwig",
-      "Chicago", "Portuguese", "120 Minutes", "Mercury", "Cairo",
-      "Vincent van Gogh", "Octopus", "Rhode Island", "Tennis", "Nitrogen",
-      "6 Zeros", "Paris", "Woody", "Vitamin D", "Berlin",
-      "52 Cards", "Venus", "Peregrine Falcon", "Idaho", "Bald Eagle"
-    ];
-
-    const EMOJI_MOVIES_ANSWERS = [
-      "The Lion King", "Titanic", "Harry Potter", "Spider-Man", "Frozen",
-      "Jurassic Park", "Ghostbusters", "Jaws", "E.T.", "Toy Story",
-      "Finding Nemo", "Cinderella", "Beauty & The Beast", "Aladdin", "Willy Wonka",
-      "Wizard of Oz", "The Dark Knight", "Rocky", "The Matrix", "Back to the Future",
-      "Pirates of Caribbean", "Kung Fu Panda", "Ratatouille", "Up", "Coco",
-      "Moana", "Encanto", "Shrek", "The Avengers", "Black Panther",
-      "Star Wars", "Lord of the Rings", "Home Alone", "Elf", "The Grinch",
-      "Friends (TV)", "The Office (TV)", "Breaking Bad (TV)", "Game of Thrones (TV)", "Stranger Things (TV)",
-      "Squid Game (TV)", "The Crown (TV)", "Grey's Anatomy (TV)", "The Simpsons (TV)", "SpongeBob (TV)",
-      "Space Jam", "Cars", "Bee Movie", "WALL-E", "Inside Out",
-      "Devil Wears Prada", "Legally Blonde", "Mean Girls", "Pitch Perfect", "Dirty Dancing",
-      "Grease", "Singin' in the Rain", "Sound of Music", "Mary Poppins", "Wolf of Wall Street",
-      "Sherlock Holmes", "James Bond 007", "Men in Black", "King Kong", "Godzilla",
-      "Speed", "Top Gun", "Forrest Gump", "Cast Away", "Shawshank Redemption",
-      "The Godfather", "The Hunger Games", "Twilight", "Alice in Wonderland", "The Little Mermaid"
-    ];
-
     const VDO_HOST_CAM_ID = "LiveVibeHostCam";
     const VDO_LOUNGE_ROOM = "LiveVibeLounge";
 
     let calledSet = new Set();
-    let gameMode = "classic"; // 'classic' | 'trivia' | 'emoji'
     let currentRound = 1;
     let currentRoundName = "Regular Line";
     let activeSessionPin = "7722";
     let isLobbyLocked = false;
     let currentHostName = "Live Host";
-    let currentThemeKey = "classic";
+    let currentThemeKey = "none";
     let userSelectedDabColor = null;
     let currentCustomBanner = "";
     let cards = [];
@@ -988,10 +952,12 @@
     let pAngle = 0;
     let pAnimStarted = false;
 
-    function formatTileLabel(n) {
-      if (gameMode === "trivia") return TRIVIA_ANSWERS_DECK[n - 1] || `Answer`;
-      if (gameMode === "emoji") return EMOJI_MOVIES_ANSWERS[n - 1] || `Movie`;
-      return String(n);
+    function formatBallCode(n) {
+      if (n <= 15) return `B-${n}`;
+      if (n <= 30) return `I-${n}`;
+      if (n <= 45) return `N-${n}`;
+      if (n <= 60) return `G-${n}`;
+      return `O-${n}`;
     }
 
     function initPlayerMasterGrid() {
@@ -999,23 +965,18 @@
       const masterCard = document.getElementById("playerMasterCard");
       if (!g || !masterCard) return;
 
-      if (gameMode === "classic") {
-        masterCard.style.display = "flex";
-        g.innerHTML = "";
-        for (let i = 1; i <= 75; i++) {
-          const d = document.createElement("div");
-          d.className = "p-grid-num";
-          d.id = `pball_${i}`;
-          d.innerText = i;
-          g.appendChild(d);
-        }
-      } else {
-        masterCard.style.display = "none";
+      masterCard.style.display = "flex";
+      g.innerHTML = "";
+      for (let i = 1; i <= 75; i++) {
+        const d = document.createElement("div");
+        d.className = "p-grid-num";
+        d.id = `pball_${i}`;
+        d.innerText = i;
+        g.appendChild(d);
       }
     }
 
     function updatePlayerMasterGrid() {
-      if (gameMode !== "classic") return;
       for (let i = 1; i <= 75; i++) {
         const el = document.getElementById(`pball_${i}`);
         if (el) {
@@ -1071,7 +1032,7 @@
       const H = canvas.height;
       const cx = W / 2;
       const cy = H / 2;
-      const sphereR = 90;
+      const sphereR = 84;
       const focal = 230;
 
       ctx.clearRect(0, 0, W, H);
@@ -1146,8 +1107,7 @@
         ctx.font = `900 ${Math.max(9, Math.round(sr * 0.75))}px system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const iconTxt = gameMode === "emoji" ? "🎬" : (gameMode === "trivia" ? "?" : b.letter);
-        ctx.fillText(iconTxt, sx, sy);
+        ctx.fillText(b.letter, sx, sy);
       });
 
       ctx.restore();
@@ -1253,12 +1213,6 @@
       }
 
       box.style.display = "flex";
-      if (gameMode === "classic") {
-        box.classList.remove("full-span");
-      } else {
-        box.classList.add("full-span");
-      }
-
       const wName = inspectedData.playerName ? `${inspectedData.playerName}` : "VERIFIED";
       if (headerEl) headerEl.innerText = `🏆 ${wName}`;
       serialEl.innerText = `#${inspectedData.cardNum}`;
@@ -1279,8 +1233,7 @@
             d.innerText = "★ FREE";
           } else {
             d.className = cell.dabbed ? "mirror-tile dabbed" : "mirror-tile";
-            if (gameMode !== "classic") d.classList.add("text-mirror");
-            d.innerText = formatTileLabel(cell.val);
+            d.innerText = cell.val;
           }
           grid.appendChild(d);
         });
@@ -1317,7 +1270,6 @@
             window.latestCachedState = liveData;
             if (liveData.roomPin !== undefined) activeSessionPin = String(liveData.roomPin).trim();
             if (liveData.hostName) currentHostName = liveData.hostName;
-            if (liveData.gameMode) gameMode = liveData.gameMode;
             isLobbyLocked = liveData.lobbyLocked === true;
           }
         } catch (err) {
@@ -1326,7 +1278,6 @@
       } else if (window.latestCachedState) {
         if (window.latestCachedState.roomPin !== undefined) activeSessionPin = String(window.latestCachedState.roomPin).trim();
         if (window.latestCachedState.hostName) currentHostName = window.latestCachedState.hostName;
-        if (window.latestCachedState.gameMode) gameMode = window.latestCachedState.gameMode;
         isLobbyLocked = window.latestCachedState.lobbyLocked === true;
       }
 
@@ -1430,7 +1381,7 @@
     function applyTheme(themeKey, customBannerText = "") {
       currentThemeKey = themeKey;
       currentCustomBanner = customBannerText;
-      const t = themes[themeKey] || themes.classic;
+      const t = themes[themeKey] || themes.none;
       const root = document.documentElement;
       root.style.setProperty('--body-wallpaper', t.wallpaper);
       root.style.setProperty('--card-border', t.border);
@@ -1493,7 +1444,7 @@
     function renderAllCards() {
       const container = document.getElementById("cardsGridContainer");
       container.innerHTML = "";
-      const t = themes[currentThemeKey] || themes.classic;
+      const t = themes[currentThemeKey] || themes.none;
 
       cards.forEach((matrix, idx) => {
         const cardNum = idx + 1;
@@ -1538,11 +1489,7 @@
             tile.classList.add("free", "dabbed");
             tile.innerText = "★ FREE ★";
           } else {
-            if (gameMode === "trivia" || gameMode === "emoji") {
-              tile.classList.add("text-tile");
-            }
-            tile.innerText = formatTileLabel(item.val);
-            tile.title = formatTileLabel(item.val);
+            tile.innerText = item.val;
             if (item.dabbed) tile.classList.add("dabbed");
             tile.onclick = () => {
               toggleManualDab(cardNum - 1, r, c, tile);
@@ -1580,30 +1527,6 @@
       if (data.roomPin) activeSessionPin = String(data.roomPin).trim();
       if (data.lobbyLocked !== undefined) isLobbyLocked = data.lobbyLocked === true;
 
-      if (data.gameMode && data.gameMode !== gameMode) {
-        gameMode = data.gameMode;
-        const modeBadge = document.getElementById("gameModeBadge");
-        if (modeBadge) {
-          modeBadge.innerText = gameMode === "emoji" ? "🎬 Movie & TV Emoji" : (gameMode === "trivia" ? "🧠 Trivia Bingo" : "🎱 Classic 75-Ball");
-        }
-        if (hasJoinedArena) {
-          calledSet.clear();
-          autoClaimedRounds.clear();
-          initPlayerMasterGrid();
-          const keepCount = cards.length || 2;
-          cards = [];
-          cardSerials = [];
-          for (let k = 0; k < keepCount; k++) addNewCard();
-          renderAllCards();
-          evaluatePlayerStatus();
-        }
-      } else {
-        const modeBadge = document.getElementById("gameModeBadge");
-        if (modeBadge) {
-          modeBadge.innerText = gameMode === "emoji" ? "🎬 Movie & TV Emoji" : (gameMode === "trivia" ? "🧠 Trivia Bingo" : "🎱 Classic 75-Ball");
-        }
-      }
-
       isShakingSync = (data.latest === "SHAKING");
       const shakerTag = document.getElementById("shakerStatusTag");
       if (shakerTag) shakerTag.innerText = isShakingSync ? "Shaking..." : "Ready";
@@ -1619,7 +1542,7 @@
       if (data.theme) {
         applyTheme(data.theme, data.customBanner || "");
       } else if (data.customBanner !== undefined) {
-        applyTheme('classic', data.customBanner);
+        applyTheme('none', data.customBanner);
       }
 
       if (data.game) {
@@ -1628,31 +1551,17 @@
         document.getElementById("gamePatternDisplay").innerText = `Round ${currentRound}: ${currentRoundName}`;
       }
 
-      const clueBanner = document.getElementById("cluePromptBanner");
-
       if (data.latest === "SHAKING") {
-        clueBanner.style.display = "none";
         document.getElementById("ballAnnounce").innerText = "Shaking...";
         return;
       }
 
-      if (data.latest === "CLUE_ACTIVE" && data.activeClue) {
-        clueBanner.style.display = "block";
-        document.getElementById("clueTimerTag").innerText = `⏳ GUESS NOW: ${data.clueCountdown || 10}s`;
-        document.getElementById("clueMainText").innerText = gameMode === "emoji" ? `Guess the Movie/TV Show: ${data.activeClue}` : `Trivia Question: ${data.activeClue}`;
-        document.getElementById("activeBall").innerText = `${data.clueCountdown || 10}s`;
-        document.getElementById("ballAnnounce").innerText = "Guess before reveal!";
-        return;
-      } else {
-        clueBanner.style.display = "none";
-      }
-
-      if (data.latest === "NEXT_GAME" || data.latest === "MODE_CHANGE") {
+      if (data.latest === "NEXT_GAME") {
         calledSet.clear();
         autoClaimedRounds.clear();
         initPlayerMasterGrid();
         document.getElementById("activeBall").innerText = "-";
-        document.getElementById("ballAnnounce").innerText = data.latest === "MODE_CHANGE" ? "New Game Mode Started" : "Next Round Started";
+        document.getElementById("ballAnnounce").innerText = "Next Round Started";
         document.getElementById("calledRack").innerHTML = '<span style="color: var(--muted); font-size: 10px;">Ready</span>';
         
         cards.forEach(matrix => {
@@ -1695,21 +1604,12 @@
 
       evaluatePlayerStatus();
 
-      if (data.latest && data.latest !== "NEXT_GAME" && data.latest !== "RESET_SESSION" && data.latest !== "SHAKING" && data.latest !== "MODE_CHANGE" && data.latest !== "CLUE_ACTIVE" && data.latest !== lastSpokenBall) {
+      if (data.latest && data.latest !== "NEXT_GAME" && data.latest !== "RESET_SESSION" && data.latest !== "SHAKING" && data.latest !== lastSpokenBall) {
         lastSpokenBall = data.latest;
-        const activeBallEl = document.getElementById("activeBall");
-        if (gameMode === "emoji") {
-          activeBallEl.innerText = "🎬";
-          document.getElementById("ballAnnounce").innerText = `ANSWER: ${data.latest}`;
-        } else if (gameMode === "trivia") {
-          activeBallEl.innerText = "🧠";
-          document.getElementById("ballAnnounce").innerText = `ANSWER: ${data.latest}`;
-        } else {
-          activeBallEl.innerText = data.latest;
-          document.getElementById("ballAnnounce").innerText = `CALLED: ${data.latest}`;
-        }
+        document.getElementById("activeBall").innerText = data.latest;
+        document.getElementById("ballAnnounce").innerText = `CALLED: ${data.latest}`;
 
-        if (data.autoVoice !== false && 'speechSynthesis' in window && gameMode === "classic") {
+        if (data.autoVoice !== false && 'speechSynthesis' in window) {
           const cleanText = data.latest.replace("-", " ");
           const utter = new SpeechSynthesisUtterance(cleanText);
           utter.rate = 0.95;
@@ -1725,13 +1625,8 @@
       const rev = [...nums].reverse().slice(0, 3);
       rev.forEach(n => {
         const div = document.createElement("div");
-        if (gameMode === "classic") {
-          div.className = "mini-ball";
-          div.innerText = n;
-        } else {
-          div.className = "mini-text-pill";
-          div.innerText = formatTileLabel(n);
-        }
+        div.className = "mini-ball";
+        div.innerText = n;
         rack.appendChild(div);
       });
     }
@@ -1754,7 +1649,7 @@
 
     function checkAndAutoCallBingo() {
       if (calledSet.size === 0) return;
-      const roundKey = `${gameMode}_${currentRound}_${currentRoundName}`;
+      const roundKey = `classic_${currentRound}_${currentRoundName}`;
       if (autoClaimedRounds.has(roundKey)) return;
 
       let winningCards = [];
@@ -1792,107 +1687,142 @@
       }
     }
 
+    function getRoundLines(matrix) {
+      const lines = [];
+      for (let r = 0; r < 5; r++) lines.push([0,1,2,3,4].map(c => matrix[r][c]));
+      for (let c = 0; c < 5; c++) lines.push([0,1,2,3,4].map(r => matrix[r][c]));
+      lines.push([0,1,2,3,4].map(i => matrix[i][i]));
+      lines.push([0,1,2,3,4].map(i => matrix[i][4 - i]));
+      return lines;
+    }
+
+    function getCardTopStatus(matrix, round) {
+      if (checkWin(matrix, round)) {
+        return { mode: "BINGO", awayCount: 0, oneNumber: "", text: "🔥 BINGO! 🔥" };
+      }
+
+      let awayCount = 0;
+      const finalBalls = new Set();
+
+      if (round === 1 || round === 2) {
+        const lines = getRoundLines(matrix).map(cells => {
+          const remaining = cells.filter(cell => cell.val !== "FREE" && !cell.dabbed && !calledSet.has(cell.val));
+          return { count: remaining.length, remaining };
+        });
+        awayCount = Math.min(...lines.map(l => l.count));
+        if (awayCount === 1) {
+          lines.filter(l => l.count === 1).forEach(l => {
+            if (l.remaining[0]) finalBalls.add(formatBallCode(l.remaining[0].val));
+          });
+        }
+      } else if (round === 3) {
+        const corners = [matrix[0][0], matrix[0][4], matrix[4][0], matrix[4][4]];
+        const remaining = corners.filter(cell => cell.val !== "FREE" && !cell.dabbed && !calledSet.has(cell.val));
+        awayCount = remaining.length;
+        if (awayCount === 1 && remaining[0]) {
+          finalBalls.add(formatBallCode(remaining[0].val));
+        }
+      } else if (round === 4) {
+        const lines = getRoundLines(matrix).map(cells => {
+          const remaining = cells.filter(cell => cell.val !== "FREE" && !cell.dabbed && !calledSet.has(cell.val));
+          return { count: remaining.length, remaining };
+        }).sort((a, b) => a.count - b.count);
+
+        awayCount = lines[0].count + lines[1].count;
+        if (awayCount === 1) {
+          const singleLine = lines.find(l => l.count === 1);
+          if (singleLine && singleLine.remaining[0]) {
+            finalBalls.add(formatBallCode(singleLine.remaining[0].val));
+          }
+        }
+      } else if (round === 5) {
+        const remaining = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const cell = matrix[r][c];
+            if (cell.val !== "FREE" && !cell.dabbed && !calledSet.has(cell.val)) {
+              remaining.push(cell);
+            }
+          }
+        }
+        awayCount = remaining.length;
+        if (awayCount === 1 && remaining[0]) {
+          finalBalls.add(formatBallCode(remaining[0].val));
+        }
+      }
+
+      if (awayCount === 1) {
+        const oneStr = Array.from(finalBalls).join(" / ");
+        return {
+          mode: "ONE_AWAY",
+          awayCount: 1,
+          oneNumber: oneStr,
+          text: `⚡ 1 AWAY • WAITING ON ${oneStr}!`
+        };
+      }
+
+      const word = awayCount === 1 ? "number away" : "numbers away";
+      return {
+        mode: "MANY_AWAY",
+        awayCount,
+        oneNumber: "",
+        text: `${awayCount} ${word}`
+      };
+    }
+
     function evaluatePlayerStatus() {
       const banner = document.getElementById("statusBanner");
       if (!banner || cards.length === 0) return;
 
       let readyCards = [];
-      let needOneCards = [];
-      let needTwoCards = [];
-      let closestCard = 1;
-      let minNeeded = 99;
+      let oneAwayList = [];
+      let manyAwayList = [];
 
       cards.forEach((matrix, i) => {
         const cardNum = i + 1;
-        const needed = getCardsNeededCount(matrix, currentRound);
+        const info = getCardTopStatus(matrix, currentRound);
         const cardAlert = document.getElementById(`cardAlert${cardNum}`);
 
-        if (needed < minNeeded) {
-          minNeeded = needed;
-          closestCard = cardNum;
-        }
-
-        if (needed === 0) {
+        if (info.mode === "BINGO") {
           readyCards.push(`Card #${cardNum}`);
           if (cardAlert) {
             cardAlert.className = "card-alert-strip bingo-hit";
-            cardAlert.innerText = `🔥 BINGO ON CARD #${cardNum}! 🔥`;
+            cardAlert.innerText = info.text;
           }
-        } else if (needed === 1) {
-          needOneCards.push(`Card #${cardNum}`);
-          if (cardAlert) {
-            cardAlert.className = "card-alert-strip one-away";
-            cardAlert.innerText = `⚠️ 1 NEEDED! ⚠️`;
+        } else if (calledSet.size > 0) {
+          if (info.mode === "ONE_AWAY") {
+            oneAwayList.push(`Card #${cardNum}: ${info.oneNumber}`);
+            if (cardAlert) {
+              cardAlert.className = "card-alert-strip flash-one-number";
+              cardAlert.innerText = info.text;
+            }
+          } else {
+            const word = info.awayCount === 1 ? "number away" : "numbers away";
+            manyAwayList.push(`Card #${cardNum}: ${info.awayCount} ${word}`);
+            if (cardAlert) {
+              cardAlert.className = "card-alert-strip away-badge";
+              cardAlert.innerText = info.text;
+            }
           }
-        } else if (needed === 2) {
-          needTwoCards.push(`Card #${cardNum}`);
-          if (cardAlert) {
-            cardAlert.className = "card-alert-strip two-away";
-            cardAlert.innerText = `⚡ 2 AWAY`;
-          }
-        } else {
-          if (cardAlert) {
-            cardAlert.className = "card-alert-strip";
-            cardAlert.innerText = "";
-          }
+        } else if (cardAlert) {
+          cardAlert.className = "card-alert-strip";
+          cardAlert.innerText = "";
         }
       });
 
       if (readyCards.length > 0) {
         banner.className = "status-banner bingo-ready";
         banner.innerText = `🔥 BINGO READY ON ${readyCards.join(', ')}! 🔥`;
-      } else if (needOneCards.length > 0 || needTwoCards.length > 0) {
-        let parts = [];
-        if (needOneCards.length > 0) parts.push(`⚠️ 1 AWAY: ${needOneCards.join(', ')}`);
-        if (needTwoCards.length > 0) parts.push(`⚡ 2 AWAY: ${needTwoCards.join(', ')}`);
-        banner.className = needOneCards.length > 0 ? "status-banner need-one" : "status-banner need-two";
-        banner.innerText = parts.join("  |  ");
+      } else if (calledSet.size > 0 && oneAwayList.length > 0) {
+        banner.className = "status-banner flash-waiting";
+        banner.innerText = `⚡ WAITING ON 1 NUMBER: ${oneAwayList.join("  •  ")}`;
+      } else if (calledSet.size > 0 && manyAwayList.length > 0) {
+        banner.className = "status-banner";
+        banner.innerText = manyAwayList.join("  •  ");
       } else {
         banner.className = "status-banner";
-        banner.innerText = `Playing ${currentRoundName} (${cards.length} Cards) — Closest: Card #${closestCard} (${minNeeded} away)`;
+        banner.innerText = `Playing ${currentRoundName} (${cards.length} Cards)`;
       }
-    }
-
-    function getCardsNeededCount(matrix, round) {
-      if (round === 1 || round === 2) {
-        let minMissing = 99;
-        for (let r = 0; r < 5; r++) {
-          let missing = matrix[r].filter(cell => !cell.dabbed).length;
-          if (missing < minMissing) minMissing = missing;
-        }
-        for (let c = 0; c < 5; c++) {
-          let missing = 0;
-          for (let r = 0; r < 5; r++) if (!matrix[r][c].dabbed) missing++;
-          if (missing < minMissing) minMissing = missing;
-        }
-        let diag1 = 0; for (let i = 0; i < 5; i++) if (!matrix[i][i].dabbed) diag1++;
-        if (diag1 < minMissing) minMissing = diag1;
-        let diag2 = 0; for (let i = 0; i < 5; i++) if (!matrix[i][4-i].dabbed) diag2++;
-        if (diag2 < minMissing) minMissing = diag2;
-        return minMissing;
-      } else if (round === 3) {
-        let corners = [matrix[0][0], matrix[0][4], matrix[4][0], matrix[4][4]];
-        return corners.filter(c => !c.dabbed).length;
-      } else if (round === 4) {
-        let lineDeficits = [];
-        for (let r = 0; r < 5; r++) lineDeficits.push(matrix[r].filter(cell => !cell.dabbed).length);
-        for (let c = 0; c < 5; c++) {
-          let m = 0;
-          for (let r = 0; r < 5; r++) if (!matrix[r][c].dabbed) m++;
-          lineDeficits.push(m);
-        }
-        let d1 = 0; for (let i = 0; i < 5; i++) if (!matrix[i][i].dabbed) d1++;
-        lineDeficits.push(d1);
-        let d2 = 0; for (let i = 0; i < 5; i++) if (!matrix[i][4-i].dabbed) d2++;
-        lineDeficits.push(d2);
-        lineDeficits.sort((a, b) => a - b);
-        return lineDeficits[0] + lineDeficits[1];
-      } else if (round === 5) {
-        let totalMissing = 0;
-        matrix.forEach(row => row.forEach(cell => { if (!cell.dabbed) totalMissing++; }));
-        return totalMissing;
-      }
-      return 99;
     }
 
     function claimBingo() {
