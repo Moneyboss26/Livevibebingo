@@ -505,7 +505,6 @@
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    /* Top-of-Card Status Line */
     .card-alert-strip {
       position: relative;
       z-index: 2;
@@ -625,7 +624,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .lounge-controls-row {
       display: flex;
@@ -649,14 +648,27 @@
       color: #060812;
       border-color: var(--teal);
     }
-    .lounge-cams-grid {
+    .lounge-main-row {
       display: flex;
-      gap: 10px;
+      gap: 12px;
+      align-items: stretch;
       width: 100%;
     }
+    .lounge-cams-col {
+      flex: 1.5;
+      min-width: 0;
+      display: flex;
+      gap: 10px;
+    }
+    .lounge-chat-col {
+      flex: 1;
+      min-width: 250px;
+      display: flex;
+      flex-direction: column;
+    }
     .my-self-cam-box {
-      width: 165px;
-      height: 145px;
+      width: 150px;
+      height: 210px;
       background: #060812;
       border: 2px solid var(--teal);
       border-radius: 8px;
@@ -672,17 +684,78 @@
     }
     .players-scene-box {
       flex: 1;
-      height: 145px;
+      height: 210px;
       background: #060812;
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 8px;
       position: relative;
-      overflow: hidden;
+      overflow: auto;
     }
     .players-scene-box iframe {
       width: 100%;
       height: 100%;
+      min-height: 210px;
       border: none;
+    }
+
+    .chat-box {
+      background: #060812;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+      height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .chat-msg {
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .chat-sender {
+      color: var(--teal);
+      font-weight: 800;
+      margin-right: 5px;
+    }
+    .chat-sender.host-msg {
+      color: var(--yellow);
+    }
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      min-height: 36px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #13172c;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--teal); }
+    .chat-send-btn {
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: 6px;
+      border: none;
+      background: var(--teal);
+      color: #060812;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
     }
 
     #winModal {
@@ -705,6 +778,23 @@
       width: 100%;
     }
 
+    @media (max-width: 820px) {
+      .lounge-main-row {
+        flex-direction: column;
+      }
+      .lounge-chat-col {
+        min-width: 0;
+      }
+      .players-scene-box,
+      .my-self-cam-box,
+      .chat-box {
+        height: 175px;
+      }
+      .players-scene-box iframe {
+        min-height: 175px;
+      }
+    }
+
     @media (max-width: 640px) {
       header { padding: 8px 10px; }
       .arena-grid { padding: 10px; gap: 10px; }
@@ -719,9 +809,10 @@
       .card-serial { font-size: 8.5px; }
       .accessibility-bar { justify-content: center; }
       .btn-bingo-top { width: 100%; order: -1; font-size: 15px; }
-      .lounge-cams-grid { flex-direction: column; }
-      .my-self-cam-box { width: 100%; height: 150px; }
-      .players-scene-box { width: 100%; height: 150px; }
+      .lounge-cams-col { flex-direction: column; }
+      .my-self-cam-box { width: 100%; height: 155px; }
+      .players-scene-box { width: 100%; height: 155px; }
+      .players-scene-box iframe { min-height: 155px; }
       .player-master-grid {
         grid-template-columns: repeat(15, minmax(0, 1fr));
         gap: 2px;
@@ -766,6 +857,17 @@
         }
       }
     });
+
+    onValue(ref(db, 'chat'), (snapshot) => {
+      const raw = snapshot.val() || {};
+      const items = Object.values(raw)
+        .filter(m => m && m.text)
+        .sort((a, b) => (a.time || 0) - (b.time || 0))
+        .slice(-40);
+      if (window.renderPlayerChat) {
+        window.renderPlayerChat(items);
+      }
+    });
   </script>
 </head>
 <body>
@@ -792,11 +894,11 @@
     <div class="header-pills">
       <span class="player-pill" id="playerNameDisplay">Player</span>
       <span class="player-pill" style="border-color: var(--yellow); color: var(--yellow);">🎱 Classic 75-Ball</span>
-      <span class="game-pattern-badge" id="gamePatternDisplay">Round 1: Regular Line</span>
+      <span class="game-pattern-badge" id="gamePatternDisplay">Game 1: Regular Line</span>
       <span class="caller-badge" id="hostNameBadge">🎙️ Live Host</span>
     </div>
     <div class="header-actions">
-      <button class="header-btn" onclick="enableAudioEngine()" style="background: var(--teal); color: #060812;">🔊 Audio</button>
+      <button class="header-btn" id="audioToggleBtn" onclick="togglePlayerAudio()" style="background: var(--teal); color: #060812;">🔊 Audio: ON</button>
       <button class="header-btn" onclick="logoutPlayer()" style="background: #e53e3e; color: #fff;">🚪 Logout</button>
       <div style="font-size: 11px; color: var(--muted);" id="connectionStatus">● Connected</div>
     </div>
@@ -860,7 +962,7 @@
 
     <div class="cards-pane">
       <div class="status-banner" id="statusBanner">
-        Monitoring your cards across all rounds...
+        Monitoring your cards across all games...
       </div>
 
       <div class="accessibility-bar">
@@ -890,14 +992,29 @@
           <button class="cam-toggle-btn active" id="togglePeersBtn" onclick="toggleSeeOtherPlayers()">👥 Lounge Cams: ON</button>
         </div>
       </div>
-      <div class="lounge-cams-grid">
-        <div class="my-self-cam-box" id="mySelfCamBox">
-          <iframe id="mySelfCamIframe" allow="camera;microphone;autoplay"></iframe>
-          <span class="cam-label-tag">You</span>
+
+      <div class="lounge-main-row">
+        <div class="lounge-cams-col">
+          <div class="my-self-cam-box" id="mySelfCamBox">
+            <iframe id="mySelfCamIframe" allow="camera;microphone;autoplay"></iframe>
+            <span class="cam-label-tag">You</span>
+          </div>
+          <div class="players-scene-box" id="playersSceneBox">
+            <iframe id="playersSceneIframe" allow="autoplay;fullscreen"></iframe>
+            <span class="cam-label-tag">Player Lounge</span>
+          </div>
         </div>
-        <div class="players-scene-box" id="playersSceneBox">
-          <iframe id="playersSceneIframe" allow="autoplay;fullscreen"></iframe>
-          <span class="cam-label-tag">Player Lounge</span>
+
+        <div class="lounge-chat-col">
+          <div class="chat-box">
+            <div class="chat-messages" id="playerChatMessages">
+              <div style="color: var(--muted); font-size: 11px;">Say hello to the room or cheer on players!</div>
+            </div>
+            <form class="chat-form" onsubmit="sendPlayerChat(event)">
+              <input type="text" class="chat-input" id="playerChatInput" maxlength="180" placeholder="Send a message to the room...">
+              <button type="submit" class="chat-send-btn">Send</button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -942,6 +1059,7 @@
     let myPlayerKey = null;
     window.latestCachedState = null;
     let lastSpokenBall = "";
+    let playerAudioEnabled = true;
 
     let hostCamConnected = false;
     let myCamSharing = false;
@@ -958,6 +1076,48 @@
       if (n <= 45) return `N-${n}`;
       if (n <= 60) return `G-${n}`;
       return `O-${n}`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    window.renderPlayerChat = function(items) {
+      const box = document.getElementById("playerChatMessages");
+      if (!box) return;
+      if (!items.length) {
+        box.innerHTML = `<div style="color: var(--muted); font-size: 11px;">Say hello to the room or cheer on players!</div>`;
+        return;
+      }
+      box.innerHTML = items.map(m => {
+        const cls = m.isHost ? "chat-sender host-msg" : "chat-sender";
+        const tag = m.isHost ? `🎙️ ${escapeHtml(m.sender)}` : escapeHtml(m.sender);
+        return `<div class="chat-msg"><span class="${cls}">${tag}:</span><span>${escapeHtml(m.text)}</span></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    };
+
+    function sendPlayerChat(e) {
+      e.preventDefault();
+      if (!hasJoinedArena) {
+        alert("Join the game arena first to send chat messages.");
+        return;
+      }
+      const input = document.getElementById("playerChatInput");
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+      if (window.database && window.dbPush && window.dbSet && window.dbRef) {
+        const msgRef = window.dbPush(window.dbRef(window.database, 'chat'));
+        window.dbSet(msgRef, {
+          sender: playerFullName || "Player",
+          text: text,
+          isHost: false,
+          time: Date.now()
+        });
+      }
+      input.value = "";
     }
 
     function initPlayerMasterGrid() {
@@ -1240,15 +1400,33 @@
       });
     }
 
-    function enableAudioEngine() {
-      if ('speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance("Audio enabled. Ready for game calls!");
-        utter.rate = 1.0;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-        alert("Audio successfully enabled!");
+    function updateAudioBtnUI() {
+      const btn = document.getElementById("audioToggleBtn");
+      if (!btn) return;
+      if (playerAudioEnabled) {
+        btn.innerText = "🔊 Audio: ON";
+        btn.style.background = "var(--teal)";
+        btn.style.color = "#060812";
       } else {
-        alert("Speech synthesis is not supported on this browser.");
+        btn.innerText = "🔇 Audio: OFF";
+        btn.style.background = "#4a5568";
+        btn.style.color = "#fff";
+      }
+    }
+
+    function togglePlayerAudio() {
+      playerAudioEnabled = !playerAudioEnabled;
+      updateAudioBtnUI();
+
+      if ('speechSynthesis' in window) {
+        if (playerAudioEnabled) {
+          const utter = new SpeechSynthesisUtterance("Audio enabled.");
+          utter.rate = 1.0;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utter);
+        } else {
+          window.speechSynthesis.cancel();
+        }
       }
     }
 
@@ -1292,7 +1470,7 @@
         return;
       }
 
-      if ('speechSynthesis' in window) {
+      if ('speechSynthesis' in window && playerAudioEnabled) {
         const dummyUtter = new SpeechSynthesisUtterance("");
         window.speechSynthesis.speak(dummyUtter);
       }
@@ -1548,7 +1726,7 @@
       if (data.game) {
         currentRound = data.game.round;
         currentRoundName = data.game.name;
-        document.getElementById("gamePatternDisplay").innerText = `Round ${currentRound}: ${currentRoundName}`;
+        document.getElementById("gamePatternDisplay").innerText = `Game ${currentRound}: ${currentRoundName}`;
       }
 
       if (data.latest === "SHAKING") {
@@ -1561,7 +1739,7 @@
         autoClaimedRounds.clear();
         initPlayerMasterGrid();
         document.getElementById("activeBall").innerText = "-";
-        document.getElementById("ballAnnounce").innerText = "Next Round Started";
+        document.getElementById("ballAnnounce").innerText = "Next Game Started";
         document.getElementById("calledRack").innerHTML = '<span style="color: var(--muted); font-size: 10px;">Ready</span>';
         
         cards.forEach(matrix => {
@@ -1609,7 +1787,7 @@
         document.getElementById("activeBall").innerText = data.latest;
         document.getElementById("ballAnnounce").innerText = `CALLED: ${data.latest}`;
 
-        if (data.autoVoice !== false && 'speechSynthesis' in window) {
+        if (playerAudioEnabled && data.autoVoice !== false && 'speechSynthesis' in window) {
           const cleanText = data.latest.replace("-", " ");
           const utter = new SpeechSynthesisUtterance(cleanText);
           utter.rate = 0.95;
