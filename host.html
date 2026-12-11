@@ -99,7 +99,6 @@
     }
     .badge-locked { background: rgba(229,62,62,0.15); color: #fc8181; }
 
-    /* Built-in Multi-Genre DJ Track Bar */
     .music-bar {
       background: linear-gradient(90deg, rgba(255,46,147,0.15), rgba(0,210,190,0.15));
       border: 1px solid rgba(255,46,147,0.45);
@@ -420,7 +419,59 @@
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* Mobile-Friendly Adjustments */
+    /* Host Lounge & Chat Panel */
+    .host-lounge-panel {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1.5px solid rgba(0, 210, 190, 0.45);
+    }
+    .lounge-monitor-stage {
+      width: 100%;
+      height: 120px;
+      background: #060812;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+      margin: 8px 0;
+      display: none;
+    }
+    .lounge-monitor-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .host-chat-messages {
+      max-height: 140px;
+      overflow-y: auto;
+      background: #060812;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .host-chat-form {
+      display: flex;
+      gap: 6px;
+    }
+    .host-chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      min-height: 36px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: #060812;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .host-chat-input:focus { border-color: var(--teal); }
+
     @media (max-width: 640px) {
       body { padding: 10px; }
       .top-bar h1 { font-size: 19px; }
@@ -447,7 +498,7 @@
   <!-- Firebase SDKs (Database Only) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, onChildAdded, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, set, push, onChildAdded, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCzcLEQMnqsBadKqb8m7CXRo8ek4zpKYxE",
@@ -465,6 +516,7 @@
 
     window.dbRef = ref;
     window.dbSet = set;
+    window.dbPush = push;
     window.dbGet = get;
     window.database = db;
     window.authReady = true;
@@ -496,6 +548,17 @@
           selectEl.appendChild(opt);
         }
       });
+    });
+
+    onValue(ref(db, 'chat'), (snapshot) => {
+      const raw = snapshot.val() || {};
+      const items = Object.values(raw)
+        .filter(m => m && m.text)
+        .sort((a, b) => (a.time || 0) - (b.time || 0))
+        .slice(-40);
+      if (window.renderHostChat) {
+        window.renderHostChat(items);
+      }
     });
 
     window.assignHostCards = function() {
@@ -694,13 +757,13 @@
         </div>
 
         <div class="section-card">
-          <h3 style="font-size: 13px; color: var(--muted); text-transform: uppercase;">Active Round Pattern (Classic 75-Ball)</h3>
+          <h3 style="font-size: 13px; color: var(--muted); text-transform: uppercase;">Active Game Pattern (Classic 75-Ball)</h3>
           <div class="pattern-btn-grid">
-            <button class="p-btn active" onclick="setGame(1, 'Regular Line', this)">Round 1: Regular Line</button>
-            <button class="p-btn" onclick="setGame(2, 'Regular Line', this)">Round 2: Regular Line</button>
-            <button class="p-btn" onclick="setGame(3, '4 Corners', this)">Round 3: 4 Corners</button>
-            <button class="p-btn" onclick="setGame(4, 'Double Bingo', this)">Round 4: Double Bingo</button>
-            <button class="p-btn" onclick="setGame(5, 'Coverall', this)">Round 5: Coverall</button>
+            <button class="p-btn active" onclick="setGame(1, 'Regular Line', this)">Game 1: Regular Line</button>
+            <button class="p-btn" onclick="setGame(2, 'Regular Line', this)">Game 2: Regular Line</button>
+            <button class="p-btn" onclick="setGame(3, '4 Corners', this)">Game 3: 4 Corners</button>
+            <button class="p-btn" onclick="setGame(4, 'Double Bingo', this)">Game 4: Double Bingo</button>
+            <button class="p-btn" onclick="setGame(5, 'Coverall', this)">Game 5: Coverall</button>
           </div>
         </div>
 
@@ -722,7 +785,7 @@
               <option value="12000">12s (Relaxed)</option>
               <option value="15000">15s (Slow)</option>
             </select>
-            <button class="btn" style="background: #3182ce; color: #fff;" onclick="nextGame()">Next Round (Keep Cards)</button>
+            <button class="btn" style="background: #3182ce; color: #fff;" onclick="nextGame()">Next Game (Keep Cards)</button>
             <button class="btn btn-danger" onclick="resetNewSession()">New Session (Wipe Players)</button>
           </div>
           <div id="autoCallStatus" style="font-size: 11.5px; color: var(--teal); font-weight: 800; margin-top: 8px; display: none; text-align: center;"></div>
@@ -779,6 +842,26 @@
             <button class="btn btn-danger" onclick="stopHostBroadcast()">End Camera</button>
           </div>
         </div>
+
+        <div class="host-lounge-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <h3 style="color: var(--teal); font-size: 13px; text-transform: uppercase;">👥 Lounge &amp; Room Chat</h3>
+            <button class="btn" id="toggleLoungeMonitorBtn" style="background: #1b213e; color: #fff; padding: 5px 10px; min-height: 32px; font-size: 11px;" onclick="toggleHostLoungeMonitor()">👁️ Cam Preview: OFF</button>
+          </div>
+          <p style="color: var(--muted); font-size: 11px; margin-top: 4px;">See checked-in players in the roster above, preview optional lounge cams, or chat with everyone.</p>
+
+          <div class="lounge-monitor-stage" id="hostLoungeMonitorStage">
+            <iframe id="hostLoungeMonitorIframe" allow="autoplay;fullscreen"></iframe>
+          </div>
+
+          <div class="host-chat-messages" id="hostChatMessages">
+            <div style="color: var(--muted); font-size: 11px;">No chat messages yet.</div>
+          </div>
+          <form class="host-chat-form" onsubmit="sendHostChat(event)">
+            <input type="text" class="host-chat-input" id="hostChatInput" maxlength="180" placeholder="Message the room...">
+            <button type="submit" class="btn btn-teal" style="padding: 6px 12px; min-height: 36px; font-size: 12px;">Send</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -786,6 +869,68 @@
   <script>
     const MASTER_PASS = "LiveVibe2026";
     const VDO_HOST_CAM_ID = "LiveVibeHostCam";
+    const VDO_LOUNGE_ROOM = "LiveVibeLounge";
+
+    let hostLoungeMonitorOpen = false;
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function toggleHostLoungeMonitor() {
+      hostLoungeMonitorOpen = !hostLoungeMonitorOpen;
+      const stage = document.getElementById("hostLoungeMonitorStage");
+      const frame = document.getElementById("hostLoungeMonitorIframe");
+      const btn = document.getElementById("toggleLoungeMonitorBtn");
+
+      if (hostLoungeMonitorOpen) {
+        stage.style.display = "block";
+        frame.src = `https://vdo.ninja/?room=${VDO_LOUNGE_ROOM}&scene&meshcast&bitrate=150&maxtotalbitrate=2500&cleanoutput&noaudio`;
+        btn.innerText = "👁️ Cam Preview: ON";
+        btn.style.background = "var(--teal)";
+        btn.style.color = "#06111a";
+      } else {
+        frame.src = "about:blank";
+        stage.style.display = "none";
+        btn.innerText = "👁️ Cam Preview: OFF";
+        btn.style.background = "#1b213e";
+        btn.style.color = "#fff";
+      }
+    }
+
+    window.renderHostChat = function(items) {
+      const box = document.getElementById("hostChatMessages");
+      if (!box) return;
+      if (!items.length) {
+        box.innerHTML = `<div style="color: var(--muted); font-size: 11px;">No chat messages yet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(m => {
+        const who = m.isHost ? `🎙️ ${escapeHtml(m.sender)}` : escapeHtml(m.sender);
+        const col = m.isHost ? "var(--yellow)" : "var(--teal)";
+        return `<div><strong style="color:${col};">${who}:</strong> <span>${escapeHtml(m.text)}</span></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    };
+
+    function sendHostChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("hostChatInput");
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+      if (window.database && window.dbPush && window.dbSet && window.dbRef) {
+        const msgRef = window.dbPush(window.dbRef(window.database, 'chat'));
+        window.dbSet(msgRef, {
+          sender: hostName || "Live Host",
+          text: text,
+          isHost: true,
+          time: Date.now()
+        });
+      }
+      input.value = "";
+    }
 
     // ==========================================
     // 10 MULTI-GENRE TRACKS + HAPPY BIRTHDAY
@@ -796,7 +941,6 @@
     let partyPlaying = false;
     let partyStep = 0;
 
-    // Musical note frequencies (Hz)
     const N = {
       C3: 130.81, Db3: 138.59, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Gb3: 185.00, G3: 196.00, Ab3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
       C4: 261.63, Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Gb4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
@@ -804,7 +948,6 @@
     };
 
     const PARTY_TRACKS = {
-      // 1. R&B: Velvet Groove
       rnb_groove: {
         tempo: 480,
         leadWave: "sine",
@@ -820,7 +963,6 @@
           { bass: N.G3, lead: N.A4,  chord: null, kick: false, snare: true }
         ]
       },
-      // 2. R&B: Midnight Slow Jam
       rnb_slow: {
         tempo: 620,
         leadWave: "sine",
@@ -836,7 +978,6 @@
           { bass: N.Eb3, lead: N.G4,  chord: null, kick: true }
         ]
       },
-      // 3. R&B: Smooth Soul Bounce
       rnb_soul: {
         tempo: 460,
         leadWave: "triangle",
@@ -852,7 +993,6 @@
           { bass: N.A3, lead: N.C5,  chord: null, kick: false, snare: true }
         ]
       },
-      // 4. Pop: Dancefloor Pop
       pop_dance: {
         tempo: 390,
         leadWave: "triangle",
@@ -868,7 +1008,6 @@
           { bass: N.G3, lead: N.E5, chord: null, kick: true, snare: true }
         ]
       },
-      // 5. Pop: Neon Synth Pop
       pop_neon: {
         tempo: 410,
         leadWave: "sawtooth",
@@ -884,7 +1023,6 @@
           { bass: N.D3, lead: N.B4,  chord: null, kick: false, snare: true }
         ]
       },
-      // 6. Pop: Feel-Good Radio Pop
       pop_radio: {
         tempo: 420,
         leadWave: "triangle",
@@ -900,7 +1038,6 @@
           { bass: N.D3, lead: N.B4,  chord: null, kick: false, snare: true }
         ]
       },
-      // 7. Country: Backroad Country
       country_road: {
         tempo: 430,
         leadWave: "triangle",
@@ -916,7 +1053,6 @@
           { bass: N.A3, lead: N.Gb4, chord: null, kick: false, snare: true }
         ]
       },
-      // 8. Country: Boot-Scootin' Honky-Tonk
       country_tonk: {
         tempo: 380,
         leadWave: "triangle",
@@ -932,7 +1068,6 @@
           { bass: N.E3, lead: N.Db5, chord: null, kick: false, snare: true }
         ]
       },
-      // 9. Hip-Hop: East Coast Boom Bap
       hiphop_east: {
         tempo: 490,
         leadWave: "sine",
@@ -948,7 +1083,6 @@
           { bass: null, lead: N.G4,  chord: null, kick: false, snare: true }
         ]
       },
-      // 10. Hip-Hop: West Coast Bounce
       hiphop_west: {
         tempo: 470,
         leadWave: "sawtooth",
@@ -964,37 +1098,29 @@
           { bass: N.C3, lead: N.C5,  chord: null, kick: true }
         ]
       },
-      // 11. Celebration: Happy Birthday Song (Full 24-beat melody)
       happy_birthday: {
         tempo: 420,
         leadWave: "triangle",
         chordWave: "sine",
         steps: [
-          // "Hap-py Birth-day to You"
           { bass: N.C3, lead: N.G4, chord: [N.C4, N.E4, N.G4], kick: true },
           { bass: null, lead: N.G4, chord: null, kick: false },
           { bass: N.G3, lead: N.A4, chord: [N.G3, N.B3, N.D4], kick: true },
           { bass: null, lead: N.G4, chord: null, kick: false },
           { bass: N.C3, lead: N.C5, chord: [N.C4, N.E4, N.G4], kick: true },
           { bass: null, lead: N.B4, chord: null, kick: false },
-
-          // "Hap-py Birth-day to You"
           { bass: N.G3, lead: N.G4, chord: [N.G3, N.B3, N.D4], kick: true },
           { bass: null, lead: N.G4, chord: null, kick: false },
           { bass: N.C3, lead: N.A4, chord: [N.C4, N.E4, N.G4], kick: true },
           { bass: null, lead: N.G4, chord: null, kick: false },
           { bass: N.F3, lead: N.D5, chord: [N.F4, N.A4, N.C5], kick: true },
           { bass: null, lead: N.C5, chord: null, kick: false },
-
-          // "Hap-py Birth-day dear [Friend]"
           { bass: N.C3, lead: N.G4, chord: [N.C4, N.E4, N.G4], kick: true },
           { bass: null, lead: N.G4, chord: null, kick: false },
           { bass: N.C3, lead: N.G5, chord: [N.C5, N.E5, N.G5], kick: true },
           { bass: null, lead: N.E5, chord: null, kick: false },
           { bass: N.F3, lead: N.C5, chord: [N.F4, N.A4, N.C5], kick: true },
           { bass: null, lead: N.B4, chord: null, kick: false },
-
-          // "Hap-py Birth-day to You!"
           { bass: N.G3, lead: N.A4, chord: [N.G3, N.B3, N.D4], kick: true },
           { bass: null, lead: N.F5, chord: null, kick: false },
           { bass: N.G3, lead: N.F5, chord: [N.G3, N.B3, N.D4], kick: true },
@@ -1678,7 +1804,7 @@
     }
 
     function nextGame() {
-      if (!confirm("Clear called balls for the next round? Players keep their cards and stay in the room.")) return;
+      if (!confirm("Clear called balls for the next game? Players keep their cards and stay in the room.")) return;
       stopAutoCall();
       calledSet.clear();
       clearInspectedCard();
@@ -1712,6 +1838,7 @@
       if (window.database && window.dbSet && window.dbRef) {
         window.dbSet(window.dbRef(window.database, 'players'), null);
         window.dbSet(window.dbRef(window.database, 'claims'), null);
+        window.dbSet(window.dbRef(window.database, 'chat'), null);
       }
 
       sync("RESET_SESSION");
