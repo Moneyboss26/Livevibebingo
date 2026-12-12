@@ -920,7 +920,7 @@
           <div class="player-tumbler-box">
             <span class="live-dot-badge" style="background: var(--teal); color: #06111a;">● 3D SHAKER</span>
             <canvas id="playerTumblerCanvas" width="192" height="192"></canvas>
-            <span class="cam-label-tag" id="shakerStatusTag">Ready</span>
+            <span class="cam-label-tag" id="shakerStatusTag">Auto-Shaking</span>
           </div>
         </div>
       </div>
@@ -1065,6 +1065,7 @@
     let myCamSharing = false;
     let seeOtherPlayers = true;
     let isShakingSync = false;
+    let autoShakeSync = true;
 
     let pBalls = [];
     let pAngle = 0;
@@ -1194,6 +1195,7 @@
       const cy = H / 2;
       const sphereR = 84;
       const focal = 230;
+      const activelyShaking = isShakingSync || autoShakeSync;
 
       ctx.clearRect(0, 0, W, H);
 
@@ -1205,14 +1207,14 @@
       ctx.fillStyle = bgGrad;
       ctx.fill();
 
-      pAngle += isShakingSync ? 0.1 : 0.004;
+      pAngle += isShakingSync ? 0.1 : (autoShakeSync ? 0.05 : 0.004);
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
       ctx.clip();
 
-      const gravity = isShakingSync ? 0.18 : 0.35;
-      const bounce = isShakingSync ? 0.94 : 0.45;
+      const gravity = isShakingSync ? 0.18 : (autoShakeSync ? 0.24 : 0.35);
+      const bounce = isShakingSync ? 0.94 : (autoShakeSync ? 0.88 : 0.45);
       const maxR = sphereR - 14;
 
       pBalls.forEach(b => {
@@ -1224,14 +1226,22 @@
           }
           b.vx += -b.z * 0.01;
           b.vz += b.x * 0.01;
+        } else if (autoShakeSync) {
+          if (b.y > 38) {
+            b.vy -= (0.8 + Math.random() * 0.8);
+            b.vx += (Math.random() - 0.5) * 2.0;
+            b.vz += (Math.random() - 0.5) * 2.0;
+          }
+          b.vx += -b.z * 0.006;
+          b.vz += b.x * 0.006;
         }
         b.vy += gravity;
         b.x += b.vx;
         b.y += b.vy;
         b.z += b.vz;
-        b.vx *= isShakingSync ? 0.98 : 0.9;
-        b.vy *= isShakingSync ? 0.98 : 0.9;
-        b.vz *= isShakingSync ? 0.98 : 0.9;
+        b.vx *= activelyShaking ? 0.98 : 0.9;
+        b.vy *= activelyShaking ? 0.98 : 0.9;
+        b.vz *= activelyShaking ? 0.98 : 0.9;
 
         const dist = Math.hypot(b.x, b.y, b.z);
         if (dist > maxR) {
@@ -1274,7 +1284,7 @@
       ctx.beginPath();
       ctx.arc(cx, cy, sphereR - 2, 0, Math.PI * 2);
       ctx.lineWidth = 4;
-      ctx.strokeStyle = isShakingSync ? "#ff2e93" : "#00d2be";
+      ctx.strokeStyle = activelyShaking ? "#ff2e93" : "#00d2be";
       ctx.stroke();
 
       requestAnimationFrame(() => renderPlayer3DLoop(canvas, ctx));
@@ -1706,8 +1716,11 @@
       if (data.lobbyLocked !== undefined) isLobbyLocked = data.lobbyLocked === true;
 
       isShakingSync = (data.latest === "SHAKING");
+      autoShakeSync = (data.autoShake !== false);
       const shakerTag = document.getElementById("shakerStatusTag");
-      if (shakerTag) shakerTag.innerText = isShakingSync ? "Shaking..." : "Ready";
+      if (shakerTag) {
+        shakerTag.innerText = isShakingSync ? "Shaking..." : (autoShakeSync ? "Auto-Shaking" : "Ready");
+      }
 
       if (hasJoinedArena) {
         syncHostCamera(

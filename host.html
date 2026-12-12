@@ -777,11 +777,13 @@
           <div class="ball-spotlight" id="hostBall">-</div>
           
           <div class="action-row">
-            <button class="btn btn-teal" id="drawBtn" style="font-size: 15px; padding: 12px 24px;" onclick="shakeAndDraw()">Shake &amp; Draw Ball</button>
+            <button class="btn btn-teal" id="drawBtn" style="font-size: 15px; padding: 12px 24px;" onclick="shakeAndDraw()">Draw Ball</button>
+            <button class="btn" id="autoShakeBtn" style="background: var(--pink); color: #fff; font-size: 14px; padding: 12px 16px;" onclick="toggleAutoShake()">🌀 Auto-Shake: ON</button>
             <button class="btn" id="autoCallBtn" style="background: #2d3748; color: #fff; font-size: 14px; padding: 12px 16px;" onclick="toggleAutoCall()">⏱️ Auto-Call: OFF</button>
             <select id="autoCallSpeed" onchange="updateAutoCallSpeed()" style="background: #060812; color: var(--teal); border: 1px solid rgba(0,210,190,0.4); border-radius: 8px; min-height: 42px; padding: 10px; font-size: 13px; font-weight: 800; outline: none; cursor: pointer;" title="Auto-Call Pace">
-              <option value="5000">5s (Fast)</option>
-              <option value="8000" selected>8s (Normal)</option>
+              <option value="5000" selected>5s (Fast)</option>
+              <option value="6000">6s (Brisk)</option>
+              <option value="8000">8s (Normal)</option>
               <option value="12000">12s (Relaxed)</option>
               <option value="15000">15s (Slow)</option>
             </select>
@@ -1291,6 +1293,7 @@
     let currentPin = "7722";
     let isLobbyLocked = false;
     let isDrawing = false;
+    let autoShakeEnabled = true;
     let callerVoiceEnabled = true;
     let hostName = "Live Host";
     let isHostLive = false;
@@ -1318,6 +1321,38 @@
 
     function formatBallLabel(n) {
       return `${getLetter(n)}-${n}`;
+    }
+
+    function updateAutoShakeUI() {
+      const btn = document.getElementById("autoShakeBtn");
+      const drawBtn = document.getElementById("drawBtn");
+      if (btn) {
+        if (autoShakeEnabled) {
+          btn.innerText = "🌀 Auto-Shake: ON";
+          btn.style.background = "var(--pink)";
+          btn.style.color = "#fff";
+        } else {
+          btn.innerText = "🌀 Auto-Shake: OFF";
+          btn.style.background = "#2d3748";
+          btn.style.color = "#fff";
+        }
+      }
+      if (drawBtn && !isDrawing) {
+        drawBtn.innerText = autoShakeEnabled ? "Draw Ball" : "Shake & Draw Ball";
+      }
+    }
+
+    function toggleAutoShake() {
+      autoShakeEnabled = !autoShakeEnabled;
+      updateAutoShakeUI();
+      if (autoShakeEnabled) {
+        tumblerBalls.forEach(b => {
+          b.vy -= (2.5 + Math.random() * 2.5);
+          b.vx += (Math.random() - 0.5) * 4;
+          b.vz += (Math.random() - 0.5) * 4;
+        });
+      }
+      sync();
     }
 
     function init3DTumbler() {
@@ -1369,6 +1404,7 @@
       const cy = H / 2;
       const sphereRadius = 172;
       const focalLength = 400;
+      const activelyShaking = isDrawing || autoShakeEnabled;
 
       ctx.clearRect(0, 0, W, H);
 
@@ -1381,13 +1417,13 @@
       ctx.fillStyle = bgGrad;
       ctx.fill();
 
-      cageAngle += isDrawing ? 0.09 : 0.012;
+      cageAngle += isDrawing ? 0.09 : (autoShakeEnabled ? 0.045 : 0.012);
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, sphereRadius, 0, Math.PI * 2);
       ctx.clip();
 
-      ctx.strokeStyle = isDrawing ? "rgba(255, 46, 147, 0.25)" : "rgba(0, 210, 190, 0.18)";
+      ctx.strokeStyle = activelyShaking ? "rgba(255, 46, 147, 0.25)" : "rgba(0, 210, 190, 0.18)";
       ctx.lineWidth = 2;
       for (let i = 0; i < 4; i++) {
         const a = cageAngle + (i * Math.PI) / 4;
@@ -1397,8 +1433,8 @@
         ctx.stroke();
       }
 
-      const gravity = isDrawing ? 0.25 : 0.42;
-      const bounce = isDrawing ? 0.94 : 0.72;
+      const gravity = isDrawing ? 0.25 : (autoShakeEnabled ? 0.30 : 0.42);
+      const bounce = isDrawing ? 0.94 : (autoShakeEnabled ? 0.88 : 0.72);
       const maxPosR = sphereRadius - 24;
 
       tumblerBalls.forEach(b => {
@@ -1411,6 +1447,15 @@
           }
           b.vx += -b.z * 0.008;
           b.vz += b.x * 0.008;
+        } else if (autoShakeEnabled) {
+          const distFromBottom = Math.hypot(b.x, b.y - 95, b.z);
+          if (distFromBottom < 105) {
+            b.vy -= (0.85 + Math.random() * 0.85);
+            b.vx += (Math.random() - 0.5) * 2.4;
+            b.vz += (Math.random() - 0.5) * 2.4;
+          }
+          b.vx += -b.z * 0.005;
+          b.vz += b.x * 0.005;
         } else {
           b.vx += -b.z * 0.0015;
           b.vz += b.x * 0.0015;
@@ -1499,7 +1544,7 @@
       ctx.beginPath();
       ctx.arc(cx, cy, sphereRadius - 2, 0, Math.PI * 2);
       ctx.lineWidth = 6;
-      ctx.strokeStyle = isDrawing ? "#ff2e93" : "#00d2be";
+      ctx.strokeStyle = activelyShaking ? "#ff2e93" : "#00d2be";
       ctx.stroke();
 
       requestAnimationFrame(() => render3DTumblerLoop(canvas, ctx));
@@ -1561,6 +1606,7 @@
         document.getElementById("mainDashboard").style.display = "block";
         initGrid();
         init3DTumbler();
+        updateAutoShakeUI();
         sync();
       } else {
         document.getElementById("lockError").style.display = "block";
@@ -1642,25 +1688,36 @@
       }
     }
 
+    function startAutoCallMode() {
+      if (calledSet.size >= 75) {
+        stopAutoCall("All 75 balls have already been drawn!");
+        return;
+      }
+      autoCallEnabled = true;
+      const btn = document.getElementById("autoCallBtn");
+      if (btn) {
+        btn.innerText = "⏸️ Auto-Call: ON";
+        btn.style.background = "var(--pink)";
+        btn.style.color = "#fff";
+      }
+
+      const statusEl = document.getElementById("autoCallStatus");
+      const sec = Math.round((parseInt(document.getElementById("autoCallSpeed").value) || 5000) / 1000);
+      if (statusEl) {
+        statusEl.style.display = "block";
+        statusEl.innerText = `● Auto-Call active — drawing every ${sec}s (pauses automatically on Bingo claim)`;
+      }
+
+      if (!isDrawing) {
+        scheduleNextAutoCall();
+      }
+    }
+
     function toggleAutoCall() {
       if (autoCallEnabled) {
         stopAutoCall("Auto-Call paused.");
       } else {
-        if (calledSet.size >= 75) {
-          alert("All 75 balls have already been drawn!");
-          return;
-        }
-        autoCallEnabled = true;
-        const btn = document.getElementById("autoCallBtn");
-        btn.innerText = "⏸️ Auto-Call: ON";
-        btn.style.background = "var(--pink)";
-        btn.style.color = "#fff";
-
-        const statusEl = document.getElementById("autoCallStatus");
-        const sec = Math.round((parseInt(document.getElementById("autoCallSpeed").value) || 8000) / 1000);
-        statusEl.style.display = "block";
-        statusEl.innerText = `● Auto-Call active — calling every ${sec}s (pauses automatically on Bingo claim)`;
-
+        startAutoCallMode();
         if (!isDrawing) {
           shakeAndDraw();
         }
@@ -1700,7 +1757,7 @@
         stopAutoCall("All 75 balls drawn.");
         return;
       }
-      const delay = parseInt(document.getElementById("autoCallSpeed").value) || 8000;
+      const delay = parseInt(document.getElementById("autoCallSpeed").value) || 5000;
       autoCallTimer = setTimeout(() => {
         if (autoCallEnabled && !isDrawing) {
           shakeAndDraw();
@@ -1710,15 +1767,23 @@
 
     function updateAutoCallSpeed() {
       if (!autoCallEnabled) return;
-      const sec = Math.round((parseInt(document.getElementById("autoCallSpeed").value) || 8000) / 1000);
+      const sec = Math.round((parseInt(document.getElementById("autoCallSpeed").value) || 5000) / 1000);
       const statusEl = document.getElementById("autoCallStatus");
       if (statusEl) {
         statusEl.style.display = "block";
-        statusEl.innerText = `● Auto-Call active — calling every ${sec}s (pauses automatically on Bingo claim)`;
+        statusEl.innerText = `● Auto-Call active — drawing every ${sec}s (pauses automatically on Bingo claim)`;
       }
       if (!isDrawing) {
         scheduleNextAutoCall();
       }
+    }
+
+    function pickNextNumber() {
+      let n;
+      do {
+        n = Math.floor(Math.random() * 75) + 1;
+      } while (calledSet.has(n));
+      return n;
     }
 
     function shakeAndDraw() {
@@ -1729,15 +1794,26 @@
         return;
       }
 
+      const spotlight = document.getElementById("hostBall");
+      spotlight.classList.remove("pop-in");
+
+      if (autoShakeEnabled) {
+        tumblerBalls.forEach(b => {
+          b.vy -= (4 + Math.random() * 4);
+          b.vx += (Math.random() - 0.5) * 6;
+          b.vz += (Math.random() - 0.5) * 6;
+        });
+        finalizeRevealedBall(pickNextNumber());
+        return;
+      }
+
       isDrawing = true;
       const canvas = document.getElementById("tumblerCanvas");
-      const spotlight = document.getElementById("hostBall");
       const drawBtn = document.getElementById("drawBtn");
 
       drawBtn.disabled = true;
       drawBtn.style.opacity = "0.6";
       canvas.classList.add("shaking-glow");
-      spotlight.classList.remove("pop-in");
       spotlight.innerText = "Shaking...";
       spotlight.style.fontSize = "38px";
       spotlight.style.color = "var(--teal)";
@@ -1752,14 +1828,8 @@
 
       setTimeout(() => {
         canvas.classList.remove("shaking-glow");
-        
-        let n;
-        do {
-          n = Math.floor(Math.random() * 75) + 1;
-        } while (calledSet.has(n));
-
         isDrawing = false;
-        finalizeRevealedBall(n);
+        finalizeRevealedBall(pickNextNumber());
       }, 1500);
     }
 
@@ -1798,9 +1868,19 @@
           b.classList.remove("active");
         }
       });
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       currentGame = { round, name };
       sync();
+    }
+
+    function resetGamePatternToOne() {
+      currentGame = { round: 1, name: "Regular Line" };
+      const patternButtons = Array.from(document.querySelectorAll(".section-card .p-btn")).filter(b =>
+        b.getAttribute("onclick") && b.getAttribute("onclick").includes("setGame")
+      );
+      patternButtons.forEach((b, idx) => {
+        b.classList.toggle("active", idx === 0);
+      });
     }
 
     function nextGame() {
@@ -1821,6 +1901,7 @@
     function resetNewSession() {
       if (!confirm("Start a brand-new session? This will wipe connected players, claims, and issue fresh cards.")) return;
       stopAutoCall();
+      resetGamePatternToOne();
       calledSet.clear();
       kickedPlayerIds.clear();
       clearInspectedCard();
@@ -1869,6 +1950,7 @@
         customBanner: bannerText,
         hostVideoLive: isHostLive,
         isShaking: isDrawing,
+        autoShake: autoShakeEnabled,
         autoVoice: callerVoiceEnabled,
         vdoHostCamStream: VDO_HOST_CAM_ID,
         vdoLoungeRoom: "LiveVibeLounge",
