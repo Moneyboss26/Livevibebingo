@@ -221,7 +221,7 @@
     }
     .player-tumbler-box {
       aspect-ratio: 4 / 3;
-      background: radial-gradient(circle at 50% 40%, #1a2142 0%, #060812 85%);
+      background: radial-gradient(circle at 50% 40%, #1f2954 0%, #060812 88%);
       border: 2px solid var(--pink);
       border-radius: 8px;
       position: relative;
@@ -232,8 +232,8 @@
       justify-content: center;
     }
     #playerTumblerCanvas {
-      width: 96px;
-      height: 96px;
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
     }
     .cam-label-tag {
@@ -919,7 +919,7 @@
 
           <div class="player-tumbler-box">
             <span class="live-dot-badge" style="background: var(--teal); color: #06111a;">● 3D SHAKER</span>
-            <canvas id="playerTumblerCanvas" width="192" height="192"></canvas>
+            <canvas id="playerTumblerCanvas" width="208" height="208"></canvas>
             <span class="cam-label-tag" id="shakerStatusTag">Auto-Shaking</span>
           </div>
         </div>
@@ -1068,7 +1068,6 @@
     let autoShakeSync = true;
 
     let pBalls = [];
-    let pAngle = 0;
     let pAnimStarted = false;
 
     function formatBallCode(n) {
@@ -1083,6 +1082,64 @@
       const div = document.createElement("div");
       div.textContent = str;
       return div.innerHTML;
+    }
+
+    function resolveHighBounceCollisions(balls, chamberR, activeBounce) {
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const a = balls[i];
+          const b = balls[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius;
+
+          if (dist > 0.001 && dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.55;
+
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const restitution = activeBounce ? 0.96 : 0.72;
+              const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+            }
+          }
+        }
+
+        const rDist = Math.hypot(balls[i].x, balls[i].y);
+        const maxR = chamberR - balls[i].radius - 3;
+        if (rDist > maxR) {
+          const nx = balls[i].x / rDist;
+          const ny = balls[i].y / rDist;
+          balls[i].x = nx * maxR;
+          balls[i].y = ny * maxR;
+
+          const dot = balls[i].vx * nx + balls[i].vy * ny;
+          if (dot > 0) {
+            const wallBounce = activeBounce ? 0.95 : 0.65;
+            balls[i].vx = (balls[i].vx - (1 + wallBounce) * dot * nx);
+            balls[i].vy = (balls[i].vy - (1 + wallBounce) * dot * ny);
+          }
+
+          if (activeBounce && ny > 0.35) {
+            balls[i].vy = -(5.5 + Math.random() * 3.5);
+            balls[i].vx += (Math.random() - 0.5) * 4.2;
+          }
+        }
+      }
     }
 
     window.renderPlayerChat = function(items) {
@@ -1154,27 +1211,24 @@
       const ctx = canvas.getContext("2d");
 
       const palette = [
-        { letter: "B", main: "#00d2be", dark: "#00695f", light: "#a8fff6" },
-        { letter: "I", main: "#ff2e93", dark: "#8c0b49", light: "#ffb8da" },
-        { letter: "N", main: "#f8c028", dark: "#8f6900", light: "#ffeaad" },
-        { letter: "G", main: "#9d4edd", dark: "#4b1775", light: "#e5c2ff" },
-        { letter: "O", main: "#ff7a00", dark: "#8a4200", light: "#ffd2a8" }
+        { letter: "B", main: "#00e5cf", dark: "#00695f", light: "#c8fff9" },
+        { letter: "I", main: "#ff3d9e", dark: "#8c0b49", light: "#ffd1e8" },
+        { letter: "N", main: "#ffca28", dark: "#8f6900", light: "#fff3c4" },
+        { letter: "G", main: "#ab47bc", dark: "#4b1775", light: "#f3d1ff" },
+        { letter: "O", main: "#ff8a00", dark: "#8a4200", light: "#ffe0bd" }
       ];
 
       pBalls = [];
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 10; i++) {
         const p = palette[i % palette.length];
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const r = Math.random() * 48;
+        const ang = (i / 10) * Math.PI * 2;
+        const rad = 14 + (i % 3) * 16;
         pBalls.push({
-          x: r * Math.sin(phi) * Math.cos(theta),
-          y: r * Math.sin(phi) * Math.sin(theta),
-          z: r * Math.cos(phi),
-          vx: (Math.random() - 0.5) * 1.5,
-          vy: (Math.random() - 0.5) * 1.5,
-          vz: (Math.random() - 0.5) * 1.5,
-          radius: 12,
+          x: Math.cos(ang) * rad,
+          y: Math.sin(ang) * rad,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: -(3.5 + Math.random() * 4),
+          radius: 14.5,
           letter: p.letter,
           colorMain: p.main,
           colorDark: p.dark,
@@ -1193,79 +1247,63 @@
       const H = canvas.height;
       const cx = W / 2;
       const cy = H / 2;
-      const sphereR = 84;
-      const focal = 230;
+      const chamberR = 94;
       const activelyShaking = isShakingSync || autoShakeSync;
 
       ctx.clearRect(0, 0, W, H);
 
-      const bgGrad = ctx.createRadialGradient(cx - 24, cy - 24, 10, cx, cy, sphereR);
-      bgGrad.addColorStop(0, "rgba(32, 44, 88, 0.95)");
-      bgGrad.addColorStop(1, "rgba(4, 6, 16, 1)");
+      const bgGrad = ctx.createRadialGradient(cx - 24, cy - 26, 10, cx, cy, chamberR);
+      bgGrad.addColorStop(0, "#394d8c");
+      bgGrad.addColorStop(0.6, "#151d3b");
+      bgGrad.addColorStop(1, "#060916");
       ctx.beginPath();
-      ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
       ctx.fillStyle = bgGrad;
       ctx.fill();
 
-      pAngle += isShakingSync ? 0.1 : (autoShakeSync ? 0.05 : 0.004);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
-      ctx.clip();
-
-      const gravity = isShakingSync ? 0.18 : (autoShakeSync ? 0.24 : 0.35);
-      const bounce = isShakingSync ? 0.94 : (autoShakeSync ? 0.88 : 0.45);
-      const maxR = sphereR - 14;
+      const gravity = isShakingSync ? 0.28 : (autoShakeSync ? 0.30 : 0.42);
 
       pBalls.forEach(b => {
         if (isShakingSync) {
-          if (b.y > 40) {
-            b.vy -= (1.5 + Math.random() * 1.4);
-            b.vx += (Math.random() - 0.5) * 3.5;
-            b.vz += (Math.random() - 0.5) * 3.5;
+          if (Math.random() < 0.08) {
+            b.vy -= (3.5 + Math.random() * 3);
+            b.vx += (Math.random() - 0.5) * 4.2;
           }
-          b.vx += -b.z * 0.01;
-          b.vz += b.x * 0.01;
         } else if (autoShakeSync) {
-          if (b.y > 38) {
-            b.vy -= (0.8 + Math.random() * 0.8);
-            b.vx += (Math.random() - 0.5) * 2.0;
-            b.vz += (Math.random() - 0.5) * 2.0;
+          if (Math.random() < 0.05) {
+            b.vy -= (2.8 + Math.random() * 2.5);
+            b.vx += (Math.random() - 0.5) * 3.4;
           }
-          b.vx += -b.z * 0.006;
-          b.vz += b.x * 0.006;
         }
         b.vy += gravity;
         b.x += b.vx;
         b.y += b.vy;
-        b.z += b.vz;
-        b.vx *= activelyShaking ? 0.98 : 0.9;
-        b.vy *= activelyShaking ? 0.98 : 0.9;
-        b.vz *= activelyShaking ? 0.98 : 0.9;
-
-        const dist = Math.hypot(b.x, b.y, b.z);
-        if (dist > maxR) {
-          const nx = b.x / dist, ny = b.y / dist, nz = b.z / dist;
-          b.x = nx * maxR; b.y = ny * maxR; b.z = nz * maxR;
-          const dot = b.vx * nx + b.vy * ny + b.vz * nz;
-          if (dot > 0) {
-            b.vx = (b.vx - 2 * dot * nx) * bounce;
-            b.vy = (b.vy - 2 * dot * ny) * bounce;
-            b.vz = (b.vz - 2 * dot * nz) * bounce;
-          }
+        if (!activelyShaking) {
+          b.vx *= 0.96;
+          b.vy *= 0.96;
         }
       });
 
-      const sorted = [...pBalls].sort((a, b) => b.z - a.z);
-      sorted.forEach(b => {
-        const scale = focal / (focal + b.z);
-        const sx = cx + b.x * scale;
-        const sy = cy + b.y * scale;
-        const sr = b.radius * scale;
+      resolveHighBounceCollisions(pBalls, chamberR, activelyShaking);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+      ctx.clip();
+
+      pBalls.forEach(b => {
+        const sx = cx + b.x;
+        const sy = cy + b.y;
+        const sr = b.radius;
+
+        ctx.beginPath();
+        ctx.ellipse(sx + 1.5, sy + sr * 0.8, sr * 0.8, sr * 0.28, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fill();
 
         const grad = ctx.createRadialGradient(sx - sr * 0.35, sy - sr * 0.35, sr * 0.1, sx, sy, sr);
         grad.addColorStop(0, b.colorLight);
-        grad.addColorStop(0.4, b.colorMain);
+        grad.addColorStop(0.38, b.colorMain);
         grad.addColorStop(1, b.colorDark);
 
         ctx.beginPath();
@@ -1273,16 +1311,29 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        ctx.fillStyle = "#fff";
-        ctx.font = `900 ${Math.max(9, Math.round(sr * 0.75))}px system-ui, sans-serif`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr * 0.52, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+
+        ctx.fillStyle = "#090c19";
+        ctx.font = `900 ${Math.max(9, Math.round(sr * 0.62))}px system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(b.letter, sx, sy);
+        ctx.fillText(b.letter, sx, sy + 0.5);
       });
+
+      const sheen = ctx.createLinearGradient(0, cy - chamberR, 0, cy + chamberR * 0.2);
+      sheen.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+      sheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+      ctx.fillStyle = sheen;
+      ctx.fill();
 
       ctx.restore();
       ctx.beginPath();
-      ctx.arc(cx, cy, sphereR - 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, chamberR - 2, 0, Math.PI * 2);
       ctx.lineWidth = 4;
       ctx.strokeStyle = activelyShaking ? "#ff2e93" : "#00d2be";
       ctx.stroke();

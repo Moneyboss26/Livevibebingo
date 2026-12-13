@@ -201,12 +201,12 @@
       align-items: center;
       justify-content: center;
       padding: 16px 14px;
-      background: radial-gradient(circle at 50% 35%, #1a2142 0%, #13172c 75%);
+      background: radial-gradient(circle at 50% 35%, #1f2954 0%, #13172c 75%);
     }
     .tumbler-3d-wrapper {
       position: relative;
-      width: 196px;
-      height: 206px;
+      width: 212px;
+      height: 222px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -214,31 +214,19 @@
       margin-bottom: 6px;
     }
     #tumblerCanvas {
-      width: 184px;
-      height: 184px;
+      width: 196px;
+      height: 196px;
       border-radius: 50%;
-      box-shadow: 0 0 35px rgba(0, 210, 190, 0.35), inset 0 0 25px rgba(0, 0, 0, 0.85);
-      transition: box-shadow 0.25s ease;
-    }
-    #tumblerCanvas.shaking-glow {
-      box-shadow: 0 0 45px rgba(255, 46, 147, 0.7), inset 0 0 25px rgba(255, 46, 147, 0.4);
-      animation: cageRattle 0.09s infinite ease-in-out;
-    }
-    @keyframes cageRattle {
-      0% { transform: translate(0px, 0px) rotate(0deg); }
-      25% { transform: translate(-2px, 2px) rotate(-1deg); }
-      50% { transform: translate(2px, -2px) rotate(1deg); }
-      75% { transform: translate(-2px, -1px) rotate(-0.5deg); }
-      100% { transform: translate(0px, 0px) rotate(0deg); }
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 210, 190, 0.28);
     }
     .tumbler-stand {
-      width: 112px;
-      height: 13px;
-      background: linear-gradient(90deg, #0b0f22, #2c3663, #0b0f22);
-      border: 1px solid rgba(0, 210, 190, 0.4);
-      border-radius: 0 0 12px 12px;
+      width: 128px;
+      height: 15px;
+      background: linear-gradient(90deg, #10162e, #394882, #10162e);
+      border: 1.5px solid rgba(0, 210, 190, 0.55);
+      border-radius: 0 0 14px 14px;
       margin-top: -5px;
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.8);
     }
 
     .ball-spotlight {
@@ -419,7 +407,6 @@
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* Host Lounge & Chat Panel */
     .host-lounge-panel {
       background: var(--card-bg);
       border-radius: 12px;
@@ -678,7 +665,6 @@
       </div>
     </div>
 
-    <!-- Built-In 10-Track Multi-Genre + Happy Birthday Player -->
     <div class="music-bar">
       <div class="music-controls">
         <span style="font-size: 13px; font-weight: 900; color: var(--pink);">🎧 Party DJ Tracks:</span>
@@ -716,7 +702,6 @@
 
     <div class="main-layout">
       <div>
-        <!-- Unified Player Card Roster, Assignment & Kick Control -->
         <div class="section-card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
             <h3 style="font-size: 13px; color: var(--yellow); text-transform: uppercase;">🎴 Player Card Roster &amp; Control</h3>
@@ -732,7 +717,6 @@
           </div>
         </div>
 
-        <!-- Custom Banner & Event Theme Selector -->
         <div class="section-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: end;">
           <div>
             <h3 style="font-size: 13px; color: var(--yellow); text-transform: uppercase; margin-bottom: 6px;">🎉 Custom Banner Broadcast</h3>
@@ -767,7 +751,7 @@
           </div>
         </div>
 
-        <!-- 3D Tumbler Cage & Host Call Spotlight -->
+        <!-- High-Energy Bouncing Air-Blower & Host Call Spotlight -->
         <div class="section-card tumbler-container">
           <div class="tumbler-3d-wrapper">
             <canvas id="tumblerCanvas" width="392" height="392"></canvas>
@@ -1308,7 +1292,6 @@
     window.isAutoCallActive = () => autoCallEnabled;
 
     let tumblerBalls = [];
-    let cageAngle = 0;
     let tumblerAnimStarted = false;
 
     function getLetter(n) {
@@ -1321,6 +1304,65 @@
 
     function formatBallLabel(n) {
       return `${getLetter(n)}-${n}`;
+    }
+
+    function resolveHighBounceCollisions(balls, chamberR, activeBounce) {
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const a = balls[i];
+          const b = balls[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius;
+
+          if (dist > 0.001 && dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.55;
+
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const restitution = activeBounce ? 0.96 : 0.72;
+              const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+            }
+          }
+        }
+
+        const rDist = Math.hypot(balls[i].x, balls[i].y);
+        const maxR = chamberR - balls[i].radius - 3;
+        if (rDist > maxR) {
+          const nx = balls[i].x / rDist;
+          const ny = balls[i].y / rDist;
+          balls[i].x = nx * maxR;
+          balls[i].y = ny * maxR;
+
+          const dot = balls[i].vx * nx + balls[i].vy * ny;
+          if (dot > 0) {
+            const wallBounce = activeBounce ? 0.95 : 0.65;
+            balls[i].vx = (balls[i].vx - (1 + wallBounce) * dot * nx);
+            balls[i].vy = (balls[i].vy - (1 + wallBounce) * dot * ny);
+          }
+
+          // Bottom air-jet kicker: launches balls high toward top of cage when active
+          if (activeBounce && ny > 0.35) {
+            balls[i].vy = -(9.5 + Math.random() * 5.5);
+            balls[i].vx += (Math.random() - 0.5) * 6.5;
+          }
+        }
+      }
     }
 
     function updateAutoShakeUI() {
@@ -1347,9 +1389,8 @@
       updateAutoShakeUI();
       if (autoShakeEnabled) {
         tumblerBalls.forEach(b => {
-          b.vy -= (2.5 + Math.random() * 2.5);
-          b.vx += (Math.random() - 0.5) * 4;
-          b.vz += (Math.random() - 0.5) * 4;
+          b.vy = -(8 + Math.random() * 6);
+          b.vx = (Math.random() - 0.5) * 8;
         });
       }
       sync();
@@ -1361,28 +1402,26 @@
       const ctx = canvas.getContext("2d");
 
       const palette = [
-        { letter: "B", main: "#00d2be", dark: "#00695f", light: "#a8fff6" },
-        { letter: "I", main: "#ff2e93", dark: "#8c0b49", light: "#ffb8da" },
-        { letter: "N", main: "#f8c028", dark: "#8f6900", light: "#ffeaad" },
-        { letter: "G", main: "#9d4edd", dark: "#4b1775", light: "#e5c2ff" },
-        { letter: "O", main: "#ff7a00", dark: "#8a4200", light: "#ffd2a8" }
+        { letter: "B", main: "#00e5cf", dark: "#00695f", light: "#c8fff9" },
+        { letter: "I", main: "#ff3d9e", dark: "#8c0b49", light: "#ffd1e8" },
+        { letter: "N", main: "#ffca28", dark: "#8f6900", light: "#fff3c4" },
+        { letter: "G", main: "#ab47bc", dark: "#4b1775", light: "#f3d1ff" },
+        { letter: "O", main: "#ff8a00", dark: "#8a4200", light: "#ffe0bd" }
       ];
 
       tumblerBalls = [];
-      for (let i = 0; i < 24; i++) {
+      const radius = 21;
+      for (let i = 0; i < 14; i++) {
         const p = palette[i % palette.length];
         const num = (i % 5) * 15 + ((i * 3) % 15) + 1;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const r = Math.random() * 100;
+        const spreadAngle = (i / 14) * Math.PI * 2;
+        const spreadR = 25 + (i % 3) * 32;
         tumblerBalls.push({
-          x: r * Math.sin(phi) * Math.cos(theta),
-          y: r * Math.sin(phi) * Math.sin(theta),
-          z: r * Math.cos(phi),
-          vx: (Math.random() - 0.5) * 3,
-          vy: (Math.random() - 0.5) * 3,
-          vz: (Math.random() - 0.5) * 3,
-          radius: 21,
+          x: Math.cos(spreadAngle) * spreadR,
+          y: Math.sin(spreadAngle) * spreadR,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -(6 + Math.random() * 6),
+          radius: radius,
           letter: p.letter,
           num: num,
           colorMain: p.main,
@@ -1402,147 +1441,126 @@
       const H = canvas.height;
       const cx = W / 2;
       const cy = H / 2;
-      const sphereRadius = 172;
-      const focalLength = 400;
+      const chamberR = 172;
       const activelyShaking = isDrawing || autoShakeEnabled;
 
       ctx.clearRect(0, 0, W, H);
 
-      const bgGrad = ctx.createRadialGradient(cx - 45, cy - 45, 18, cx, cy, sphereRadius);
-      bgGrad.addColorStop(0, "rgba(32, 44, 88, 0.95)");
-      bgGrad.addColorStop(0.7, "rgba(10, 14, 32, 0.98)");
-      bgGrad.addColorStop(1, "rgba(4, 6, 16, 1)");
+      const chamberGrad = ctx.createRadialGradient(cx - 48, cy - 52, 20, cx, cy, chamberR);
+      chamberGrad.addColorStop(0, "#394d8c");
+      chamberGrad.addColorStop(0.58, "#161e3d");
+      chamberGrad.addColorStop(1, "#080c1d");
       ctx.beginPath();
-      ctx.arc(cx, cy, sphereRadius, 0, Math.PI * 2);
-      ctx.fillStyle = bgGrad;
+      ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+      ctx.fillStyle = chamberGrad;
       ctx.fill();
 
-      cageAngle += isDrawing ? 0.09 : (autoShakeEnabled ? 0.045 : 0.012);
-      ctx.save();
+      const jetGrad = ctx.createRadialGradient(cx, cy + chamberR * 0.72, 8, cx, cy + chamberR * 0.72, 105);
+      jetGrad.addColorStop(0, activelyShaking ? "rgba(255, 46, 147, 0.42)" : "rgba(0, 210, 190, 0.18)");
+      jetGrad.addColorStop(1, "rgba(0, 210, 190, 0)");
       ctx.beginPath();
-      ctx.arc(cx, cy, sphereRadius, 0, Math.PI * 2);
-      ctx.clip();
+      ctx.arc(cx, cy + chamberR * 0.72, 105, 0, Math.PI * 2);
+      ctx.fillStyle = jetGrad;
+      ctx.fill();
 
-      ctx.strokeStyle = activelyShaking ? "rgba(255, 46, 147, 0.25)" : "rgba(0, 210, 190, 0.18)";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 4; i++) {
-        const a = cageAngle + (i * Math.PI) / 4;
-        const rx = Math.abs(Math.cos(a)) * sphereRadius;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, Math.max(4, rx), sphereRadius, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      const gravity = isDrawing ? 0.25 : (autoShakeEnabled ? 0.30 : 0.42);
-      const bounce = isDrawing ? 0.94 : (autoShakeEnabled ? 0.88 : 0.72);
-      const maxPosR = sphereRadius - 24;
+      const gravity = isDrawing ? 0.34 : (autoShakeEnabled ? 0.36 : 0.48);
 
       tumblerBalls.forEach(b => {
         if (isDrawing) {
-          const distFromBottom = Math.hypot(b.x, b.y - 100, b.z);
-          if (distFromBottom < 110) {
-            b.vy -= (1.8 + Math.random() * 1.6);
-            b.vx += (Math.random() - 0.5) * 4.5;
-            b.vz += (Math.random() - 0.5) * 4.5;
+          if (Math.random() < 0.08) {
+            b.vy -= (5.5 + Math.random() * 4.5);
+            b.vx += (Math.random() - 0.5) * 6;
           }
-          b.vx += -b.z * 0.008;
-          b.vz += b.x * 0.008;
         } else if (autoShakeEnabled) {
-          const distFromBottom = Math.hypot(b.x, b.y - 95, b.z);
-          if (distFromBottom < 105) {
-            b.vy -= (0.85 + Math.random() * 0.85);
-            b.vx += (Math.random() - 0.5) * 2.4;
-            b.vz += (Math.random() - 0.5) * 2.4;
+          if (Math.random() < 0.05) {
+            b.vy -= (4.2 + Math.random() * 3.8);
+            b.vx += (Math.random() - 0.5) * 4.8;
           }
-          b.vx += -b.z * 0.005;
-          b.vz += b.x * 0.005;
-        } else {
-          b.vx += -b.z * 0.0015;
-          b.vz += b.x * 0.0015;
         }
 
         b.vy += gravity;
         b.x += b.vx;
         b.y += b.vy;
-        b.z += b.vz;
 
-        b.vx *= 0.985;
-        b.vy *= 0.985;
-        b.vz *= 0.985;
-
-        const dist = Math.hypot(b.x, b.y, b.z);
-        if (dist > maxPosR) {
-          const nx = b.x / dist;
-          const ny = b.y / dist;
-          const nz = b.z / dist;
-          b.x = nx * maxPosR;
-          b.y = ny * maxPosR;
-          b.z = nz * maxPosR;
-
-          const dot = b.vx * nx + b.vy * ny + b.vz * nz;
-          if (dot > 0) {
-            b.vx = (b.vx - 2 * dot * nx) * bounce;
-            b.vy = (b.vy - 2 * dot * ny) * bounce;
-            b.vz = (b.vz - 2 * dot * nz) * bounce;
-          }
+        if (!activelyShaking) {
+          b.vx *= 0.96;
+          b.vy *= 0.96;
         }
       });
 
-      const sorted = [...tumblerBalls].sort((a, b) => b.z - a.z);
+      resolveHighBounceCollisions(tumblerBalls, chamberR, activelyShaking);
 
-      sorted.forEach(b => {
-        const scale = focalLength / (focalLength + b.z);
-        const sx = cx + b.x * scale;
-        const sy = cy + b.y * scale;
-        const sr = b.radius * scale;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - chamberR * 0.78, cy - chamberR * 0.35);
+      ctx.lineTo(cx + chamberR * 0.78, cy - chamberR * 0.35);
+      ctx.moveTo(cx - chamberR * 0.88, cy + chamberR * 0.25);
+      ctx.lineTo(cx + chamberR * 0.88, cy + chamberR * 0.25);
+      ctx.stroke();
+
+      tumblerBalls.forEach(b => {
+        const sx = cx + b.x;
+        const sy = cy + b.y;
+        const sr = b.radius;
 
         ctx.beginPath();
-        ctx.arc(sx + 3 * scale, sy + 5 * scale, sr, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.ellipse(sx + 2, sy + sr * 0.82, sr * 0.85, sr * 0.32, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         ctx.fill();
 
-        const ballGrad = ctx.createRadialGradient(
-          sx - sr * 0.35,
-          sy - sr * 0.35,
+        const grad = ctx.createRadialGradient(
+          sx - sr * 0.38,
+          sy - sr * 0.38,
           sr * 0.1,
           sx,
           sy,
           sr
         );
-        ballGrad.addColorStop(0, b.colorLight);
-        ballGrad.addColorStop(0.35, b.colorMain);
-        ballGrad.addColorStop(1, b.colorDark);
+        grad.addColorStop(0, b.colorLight);
+        grad.addColorStop(0.36, b.colorMain);
+        grad.addColorStop(1, b.colorDark);
 
         ctx.beginPath();
         ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fillStyle = ballGrad;
+        ctx.fillStyle = grad;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(sx, sy, sr * 0.56, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.fillStyle = "#ffffff";
         ctx.fill();
 
         ctx.fillStyle = "#090c19";
-        ctx.font = `900 ${Math.max(9, Math.round(sr * 0.52))}px system-ui, sans-serif`;
+        ctx.font = `900 ${Math.max(10, Math.round(sr * 0.5))}px system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(`${b.letter}${b.num}`, sx, sy + 0.5);
+
+        ctx.beginPath();
+        ctx.ellipse(sx - sr * 0.35, sy - sr * 0.42, sr * 0.18, sr * 0.1, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+        ctx.fill();
       });
 
-      const glassRim = ctx.createLinearGradient(0, cy - sphereRadius, 0, cy + sphereRadius);
-      glassRim.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-      glassRim.addColorStop(0.3, "rgba(255, 255, 255, 0.02)");
-      glassRim.addColorStop(1, "rgba(0, 210, 190, 0.15)");
+      const glassDome = ctx.createLinearGradient(0, cy - chamberR, 0, cy + chamberR * 0.25);
+      glassDome.addColorStop(0, "rgba(255, 255, 255, 0.26)");
+      glassDome.addColorStop(0.35, "rgba(255, 255, 255, 0.06)");
+      glassDome.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.beginPath();
-      ctx.arc(cx, cy, sphereRadius, 0, Math.PI * 2);
-      ctx.fillStyle = glassRim;
+      ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+      ctx.fillStyle = glassDome;
       ctx.fill();
 
       ctx.restore();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, sphereRadius - 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, chamberR - 2, 0, Math.PI * 2);
       ctx.lineWidth = 6;
       ctx.strokeStyle = activelyShaking ? "#ff2e93" : "#00d2be";
       ctx.stroke();
@@ -1799,35 +1817,30 @@
 
       if (autoShakeEnabled) {
         tumblerBalls.forEach(b => {
-          b.vy -= (4 + Math.random() * 4);
-          b.vx += (Math.random() - 0.5) * 6;
-          b.vz += (Math.random() - 0.5) * 6;
+          b.vy -= (6 + Math.random() * 5);
+          b.vx += (Math.random() - 0.5) * 7;
         });
         finalizeRevealedBall(pickNextNumber());
         return;
       }
 
       isDrawing = true;
-      const canvas = document.getElementById("tumblerCanvas");
       const drawBtn = document.getElementById("drawBtn");
 
       drawBtn.disabled = true;
       drawBtn.style.opacity = "0.6";
-      canvas.classList.add("shaking-glow");
       spotlight.innerText = "Shaking...";
       spotlight.style.fontSize = "38px";
       spotlight.style.color = "var(--teal)";
 
       tumblerBalls.forEach(b => {
-        b.vy -= (6 + Math.random() * 6);
-        b.vx += (Math.random() - 0.5) * 8;
-        b.vz += (Math.random() - 0.5) * 8;
+        b.vy = -(9 + Math.random() * 6);
+        b.vx = (Math.random() - 0.5) * 9;
       });
 
       sync("SHAKING");
 
       setTimeout(() => {
-        canvas.classList.remove("shaking-glow");
         isDrawing = false;
         finalizeRevealedBall(pickNextNumber());
       }, 1500);
